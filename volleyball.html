@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voleybol Skorbordu - Nova Score</title>
+
+    <!-- Font Awesome İkon Kütüphanesi -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            background-color: #1a1a2e;
+            color: #fff;
+        }
+
+        h1 {
+            color: #ff9f43;
+            margin-bottom: 20px;
+        }
+
+        #scoreboard {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #16213e;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .timer-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 15px;
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .time-container {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff9f43;
+            letter-spacing: 2px;
+        }
+
+        .quarter-container {
+            font-size: 20px;
+            font-weight: 600;
+            color: #54a0ff;
+            background: #1a1a2e;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid #1e272e;
+        }
+
+        .controls {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #teams {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+
+        .team-card {
+            flex: 1;
+            border: 1px solid #0f3460;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .team-card h2 {
+            margin-top: 0;
+            color: #c8d6e5;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .team-card h2:hover {
+            color: #ff9f43;
+        }
+
+        .score {
+            font-size: 64px;
+            font-weight: bold;
+            margin: 5px 0;
+            color: #fefaec;
+            text-shadow: 0 0 10px rgba(255, 159, 67, 0.3);
+        }
+
+        .foul-badge {
+            font-size: 13px;
+            color: #00d2d3;
+            background: rgba(0, 210, 211, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #00d2d3;
+        }
+
+        .score-buttons {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .score-buttons button {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .player-section {
+            width: 100%;
+            margin-top: 15px;
+            border-top: 1px dashed #0f3460;
+            padding-top: 15px;
+        }
+
+        .player-list {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0;
+            text-align: left;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .player-item {
+            background: #16213e;
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .player-item:hover {
+            background: #0f3460;
+        }
+
+        .player-stats {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Maç Olay Akışı (Timeline) */
+        .timeline-section {
+            margin-top: 25px;
+            border-top: 1px solid #0f3460;
+            padding-top: 15px;
+            text-align: left;
+        }
+
+        .timeline-section h3 {
+            color: #54a0ff;
+            margin-bottom: 10px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .timeline-list {
+            list-style: none;
+            padding: 0;
+            max-height: 160px;
+            overflow-y: auto;
+            background: #1a1a2e;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .timeline-item {
+            font-size: 13px;
+            padding: 5px 0;
+            border-bottom: 1px solid #16213e;
+        }
+
+        button {
+            margin: 3px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background-color: #ff9f43;
+            color: #1a1a2e;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        button.btn-reset {
+            background-color: #ee5253;
+            color: #fff;
+        }
+
+        button.btn-secondary {
+            background-color: #54a0ff;
+            color: #fff;
+        }
+
+        button.btn-export {
+            background-color: #10ac84;
+            color: #fff;
+        }
+
+        button.btn-quarter {
+            background-color: #5f27cd;
+            color: #fff;
+        }
+
+        button.btn-add-player {
+            background-color: #00d2d3;
+            color: #1a1a2e;
+            width: 100%;
+        }
+
+        i {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="scoreboard">
+        <!-- Set ve Genel Set Skoru Göstergesi -->
+        <div class="timer-wrapper">
+            <div class="quarter-container">
+                <i class="fas fa-layer-group"></i> <span id="setDisplay">1. Set</span>
+            </div>
+            <div class="time-container">
+                <i class="fas fa-trophy"></i>
+                <span id="setsScoreDisplay">0 - 0</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-quarter" onclick="nextSet()"><i class="fas fa-forward"></i> Seti Tamamla</button>
+            <button class="btn-secondary" onclick="resetCurrentSet()"><i class="fas fa-rotate-left"></i> Seti Sıfırla</button>
+            <button class="btn-export" onclick="exportMatchData()"><i class="fas fa-file-export"></i> Dışa Aktar</button>
+            <button class="btn-reset" onclick="confirmResetScores()"><i class="fas fa-trash"></i> Tüm Maçı Sıfırla</button>
+        </div>
+
+        <div id="teams">
+            <!-- Takım A -->
+            <div class="team-card">
+                <h2 onclick="changeTeamName('A')" id="nameA">Takım A <i class="fas fa-pen" style="font-size:12px"></i></h2>
+                <div class="score" id="scoreA">0</div>
+                <div class="foul-badge" id="timeoutBadgeA">Mola: 0/2 | Değişiklik: 0/6</div>
+                
+                <div class="score-buttons">
+                    <button onclick="changeScore('A', 1)">+1 Sayı</button>
+                    <button onclick="changeScore('A', -1)">-1 Sayı</button>
+                    <button class="btn-secondary" onclick="useTimeout('A')">Mola Al</button>
+                </div>
+
+                <div class="player-section">
+                    <button class="btn-add-player" onclick="addPlayer('A')"><i class="fas fa-user-plus"></i> Oyuncu Ekle</button>
+                    <ul class="player-list" id="playerListA"></ul>
+                </div>
+            </div>
+
+            <!-- Takım B -->
+            <div class="team-card">
+                <h2 onclick="changeTeamName('B')" id="nameB">Takım B <i class="fas fa-pen" style="font-size:12px"></i></h2>
+                <div class="score" id="scoreB">0</div>
+                <div class="foul-badge" id="timeoutBadgeB">Mola: 0/2 | Değişiklik: 0/6</div>
+
+                <div class="score-buttons">
+                    <button onclick="changeScore('B', 1)">+1 Sayı</button>
+                    <button onclick="changeScore('B', -1)">-1 Sayı</button>
+                    <button class="btn-secondary" onclick="useTimeout('B')">Mola Al</button>
+                </div>
+
+                <div class="player-section">
+                    <button class="btn-add-player" onclick="addPlayer('B')"><i class="fas fa-user-plus"></i> Oyuncu Ekle</button>
+                    <ul class="player-list" id="playerListB"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canlı Maç Olay Akışı -->
+        <div class="timeline-section">
+            <h3><i class="fas fa-list-ul"></i> Set ve Maçın Önemli Anları</h3>
+            <ul class="timeline-list" id="matchTimeline">
+                <li class="timeline-item" style="color: #888;">Henüz bir olay gerçekleşmedi.</li>
+            </ul>
+        </div>
+    </div>
+
+    <button class="btn-secondary" onclick="toggleFullScreen()">
+    <i class="fas fa-expand" id="fullscreenIcon"></i> <span id="fullscreenText">Tam Ekran</span>
+</button>
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // Oyuncu, Olay Veri Deposu ve Set Yapısı
+        const players = { A: [], B: [] };
+        let matchEvents = [];
+        let currentSet = 1;
+        let setsWon = { A: 0, B: 0 };
+        let teamTimeouts = { A: 0, B: 0 };
+        let teamSubstitutions = { A: 0, B: 0 };
+
+        // Set Etiketi
+        function getSetLabel(s) {
+            return `${s}. Set`;
+        }
+
+        // Skor Değiştirme
+        function changeScore(team, amount) {
+            const scoreElement = document.getElementById(`score${team}`);
+            let score = parseInt(scoreElement.textContent);
+            score += amount;
+            if (score < 0) score = 0;
+            scoreElement.textContent = score;
+        }
+
+        // Mola/Değişiklik Rozetini Güncelleme
+        function updateStatsDisplay(team) {
+            document.getElementById(`timeoutBadge${team}`).textContent = `Mola: ${teamTimeouts[team]}/2 | Değişiklik: ${teamSubstitutions[team]}/6`;
+        }
+
+        // Mola Kullanma
+        function useTimeout(team) {
+            const teamName = document.getElementById(`name${team}`).childNodes[0].textContent.trim();
+            if (teamTimeouts[team] >= 2) {
+                Swal.fire({
+                    title: 'Mola Hakkı Doldu!',
+                    text: `${teamName} bu setteki 2 mola hakkını da kullandı.`,
+                    icon: 'warning',
+                    background: '#16213e',
+                    color: '#fff'
+                });
+                return;
+            }
+
+            teamTimeouts[team]++;
+            updateStatsDisplay(team);
+            
+            matchEvents.unshift({
+                set: getSetLabel(currentSet),
+                text: `⏱️ [${getSetLabel(currentSet)}] ${teamName} mola aldı. (${teamTimeouts[team]}/2)`,
+                rawText: `[${getSetLabel(currentSet)}] ${teamName} mola aldı.`
+            });
+            renderTimeline();
+
+            Swal.fire({
+                title: 'Mola Alındı',
+                text: `${teamName} 30 saniyelik mola kullandı.`,
+                icon: 'info',
+                timer: 2000,
+                showConfirmButton: false,
+                background: '#16213e',
+                color: '#fff'
+            });
+        }
+
+        // Seti Tamamlama / Sonraki Set
+        function nextSet() {
+            const scoreA = parseInt(document.getElementById("scoreA").textContent);
+            const scoreB = parseInt(document.getElementById("scoreB").textContent);
+
+            Swal.fire({
+                title: 'Set Tamamlansın mı?',
+                text: `Mevcut Skor: ${scoreA} - ${scoreB}. Set galibi kaydedilip sonraki sete geçilecek.`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#5f27cd',
+                cancelButtonColor: '#3d3f5a',
+                confirmButtonText: 'Evet, Seti Bitir',
+                cancelButtonText: 'İptal',
+                background: '#16213e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (scoreA > scoreB) {
+                        setsWon.A++;
+                    } else if (scoreB > scoreA) {
+                        setsWon.B++;
+                    }
+
+                    document.getElementById('setsScoreDisplay').textContent = `${setsWon.A} - ${setsWon.B}`;
+                    
+                    matchEvents.unshift({
+                        set: getSetLabel(currentSet),
+                        text: `🏐 --- ${getSetLabel(currentSet)} Bitti (Skor: ${scoreA} - ${scoreB}) ---`,
+                        rawText: `--- ${getSetLabel(currentSet)} Bitti (Skor: ${scoreA} - ${scoreB}) ---`
+                    });
+
+                    currentSet++;
+                    document.getElementById('setDisplay').textContent = getSetLabel(currentSet);
+                    
+                    // Set içi skorları ve mola/değişiklik haklarını sıfırla
+                    document.getElementById("scoreA").textContent = "0";
+                    document.getElementById("scoreB").textContent = "0";
+                    teamTimeouts = { A: 0, B: 0 };
+                    teamSubstitutions = { A: 0, B: 0 };
+                    updateStatsDisplay('A');
+                    updateStatsDisplay('B');
+
+                    renderTimeline();
+                }
+            });
+        }
+
+        // Oyuncu Ekleme
+        async function addPlayer(team) {
+            const { value: formValues } = await Swal.fire({
+                title: 'Yeni Oyuncu Ekle',
+                html:
+                    '<input id="swal-input1" class="swal2-input" placeholder="Forma No (ör: 10)">' +
+                    '<input id="swal-input2" class="swal2-input" placeholder="Oyuncu Adı Soyadı">',
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'Ekle',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#00d2d3',
+                cancelButtonColor: '#3d3f5a',
+                background: '#16213e',
+                color: '#fff',
+                preConfirm: () => {
+                    const number = document.getElementById('swal-input1').value.trim();
+                    const name = document.getElementById('swal-input2').value.trim();
+                    if (!number || !name) {
+                        Swal.showValidationMessage('Lütfen forma numarası ve isim giriniz!');
+                    }
+                    return { number, name };
+                }
+            });
+
+            if (formValues) {
+                const newPlayer = {
+                    id: Date.now(),
+                    number: formValues.number,
+                    name: formValues.name,
+                    events: []
+                };
+                players[team].push(newPlayer);
+                renderPlayers(team);
+            }
+        }
+
+        // Kadroyu Ekrana Çizme
+        function renderPlayers(team) {
+            const listElement = document.getElementById(`playerList${team}`);
+            listElement.innerHTML = '';
+
+            players[team].forEach(player => {
+                const li = document.createElement('li');
+                li.className = 'player-item';
+                
+                const ace = player.events.filter(e => e.type === 'ace').length;
+                const smash = player.events.filter(e => e.type === 'smash').length;
+                const block = player.events.filter(e => e.type === 'block').length;
+                const error = player.events.filter(e => e.type === 'error').length;
+                
+                const totalPoints = ace + smash + block;
+
+                let statsHtml = `${totalPoints} Sayı `;
+                if (ace > 0) statsHtml += `| 🎯Ace:${ace} `;
+                if (smash > 0) statsHtml += `| 💥Smaç:${smash} `;
+                if (block > 0) statsHtml += `| 🛡️Blok:${block} `;
+                if (error > 0) statsHtml += `| <span style="color:#ff6b6b">Hata:${error}</span>`;
+
+                li.innerHTML = `
+                    <span><strong>#${player.number}</strong> ${player.name}</span>
+                    <span class="player-stats">${statsHtml}</span>
+                `;
+
+                li.onclick = () => openPlayerMenu(team, player);
+                listElement.appendChild(li);
+            });
+        }
+
+        // Olay Ekleme
+        function logEvent(team, player, eventType, icon, textLabel, isPoint = false) {
+            const sLabel = getSetLabel(currentSet);
+            const teamName = document.getElementById(`name${team}`).childNodes[0].textContent.trim();
+
+            player.events.push({
+                type: eventType,
+                set: sLabel
+            });
+
+            if (isPoint) {
+                changeScore(team, 1);
+            }
+
+            matchEvents.unshift({
+                set: sLabel,
+                text: `${icon} [${sLabel}] ${player.name} (#${player.number}) - ${textLabel} (${teamName})`,
+                rawText: `[${sLabel}] ${player.name} (#${player.number}) - ${textLabel} (${teamName})`
+            });
+
+            renderPlayers(team);
+            renderTimeline();
+        }
+
+        // Zaman Çizelgesini Güncelle
+        function renderTimeline() {
+            const timelineList = document.getElementById("matchTimeline");
+            if (matchEvents.length === 0) {
+                timelineList.innerHTML = '<li class="timeline-item" style="color: #888;">Henüz bir olay gerçekleşmedi.</li>';
+                return;
+            }
+
+            timelineList.innerHTML = matchEvents.map(e => `
+                <li class="timeline-item">${e.text}</li>
+            `).join('');
+        }
+
+        // Oyuncu İşlem Menüsü
+        function openPlayerMenu(team, player) {
+            const sLabel = getSetLabel(currentSet);
+
+            Swal.fire({
+                title: `#${player.number} ${player.name}`,
+                text: `${sLabel} - Eklenecek eylemi seçiniz:`,
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: '💥 Smaç Sayısı',
+                denyButtonText: '🎯 Ace (Servis Sayısı)',
+                cancelButtonText: '🛡️ Blok / Diğer',
+                confirmButtonColor: '#ff9f43',
+                denyButtonColor: '#00d2d3',
+                cancelButtonColor: '#54a0ff',
+                background: '#16213e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    logEvent(team, player, 'smash', '💥', 'Smaç Sayısı', true);
+                } else if (result.isDenied) {
+                    logEvent(team, player, 'ace', '🎯', 'Ace (Servis Sayısı)', true);
+                } else if (result.dismiss === Swal.DismissReason.cancel) {
+                    openExtendedMenu(team, player);
+                }
+            });
+        }
+
+        // Genişletilmiş İstatistik Alt Menüsü
+        function openExtendedMenu(team, player) {
+            Swal.fire({
+                title: 'Diğer Eylemler',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: '🛡️ Blok Sayısı',
+                denyButtonText: '⚠️ Servis/File Hatası',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10ac84',
+                denyButtonColor: '#ee5253',
+                cancelButtonColor: '#3d3f5a',
+                background: '#16213e',
+                color: '#fff'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    logEvent(team, player, 'block', '🛡️', 'Blok Sayısı', true);
+                } else if (res.isDenied) {
+                    logEvent(team, player, 'error', '⚠️', 'Hata Yapıldı', false);
+                }
+            });
+        }
+
+        // MAÇ VERİLERİNİ DIŞA AKTAR
+        function exportMatchData() {
+            const teamA = document.getElementById("nameA").childNodes[0].textContent.trim();
+            const teamB = document.getElementById("nameB").childNodes[0].textContent.trim();
+            const scoreA = document.getElementById("scoreA").textContent;
+            const scoreB = document.getElementById("scoreB").textContent;
+            const currentS = getSetLabel(currentSet);
+
+            Swal.fire({
+                title: 'Dışa Aktarma Formatı',
+                text: 'Voleybol maç verilerini hangi formatta indirmek istersiniz?',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: '📄 Metin Özeti (.txt)',
+                denyButtonText: '💾 JSON Verisi (.json)',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10ac84',
+                denyButtonColor: '#54a0ff',
+                cancelButtonColor: '#3d3f5a',
+                background: '#16213e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // TXT Raporu Oluştur
+                    let report = `=====================================\n`;
+                    report += `    NOVA SCORE VOLEYBOL RAPORU     \n`;
+                    report += `=====================================\n\n`;
+                    report += `Mevcut Set   : ${currentS}\n`;
+                    report += `Set Skoru    : ${teamA} ${setsWon.A} - ${setsWon.B} ${teamB}\n`;
+                    report += `Mevcut Set Skoru : ${teamA} ${scoreA} - ${scoreB} ${teamB}\n\n`;
+                    
+                    report += `--- MAÇIN ÖNEMLİ ANLARI ---\n`;
+                    if (matchEvents.length === 0) {
+                        report += `Önemli bir olay kaydedilmedi.\n`;
+                    } else {
+                        matchEvents.slice().reverse().forEach(e => {
+                            report += `${e.rawText}\n`;
+                        });
+                    }
+
+                    report += `\n--- KADROLAR VE DETAYLI İSTATİSTİKLER ---\n`;
+                    report += `[${teamA}]\n`;
+                    players.A.forEach(p => {
+                        const ace = p.events.filter(e => e.type === 'ace').length;
+                        const smash = p.events.filter(e => e.type === 'smash').length;
+                        const block = p.events.filter(e => e.type === 'block').length;
+                        const err = p.events.filter(e => e.type === 'error').length;
+                        const pts = ace + smash + block;
+                        report += `- #${p.number} ${p.name} -> Toplam Sayı: ${pts} (Smaç: ${smash}, Ace: ${ace}, Blok: ${block}), Hata: ${err}\n`;
+                    });
+
+                    report += `\n[${teamB}]\n`;
+                    players.B.forEach(p => {
+                        const ace = p.events.filter(e => e.type === 'ace').length;
+                        const smash = p.events.filter(e => e.type === 'smash').length;
+                        const block = p.events.filter(e => e.type === 'block').length;
+                        const err = p.events.filter(e => e.type === 'error').length;
+                        const pts = ace + smash + block;
+                        report += `- #${p.number} ${p.name} -> Toplam Sayı: ${pts} (Smaç: ${smash}, Ace: ${ace}, Blok: ${block}), Hata: ${err}\n`;
+                    });
+
+                    downloadFile(report, `NovaScore_Voleybol_${teamA}_vs_${teamB}.txt`, 'text/plain');
+
+                } else if (result.isDenied) {
+                    // JSON Verisi Oluştur
+                    const matchData = {
+                        sport: "Volleyball",
+                        currentSet: currentS,
+                        setsWon: setsWon,
+                        currentSetScore: { teamA: scoreA, teamB: scoreB },
+                        teams: {
+                            teamA: { name: teamA, timeoutsUsed: teamTimeouts.A, players: players.A },
+                            teamB: { name: teamB, timeoutsUsed: teamTimeouts.B, players: players.B }
+                        },
+                        events: matchEvents
+                    };
+                    downloadFile(JSON.stringify(matchData, null, 2), `NovaScore_Voleybol_${teamA}_vs_${teamB}.json`, 'application/json');
+                }
+            });
+        }
+
+        // Dosya İndirme Yardımcı Fonksiyonu
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Seti Sıfırlama
+        function resetCurrentSet() {
+            Swal.fire({
+                title: 'Set Sıfırlansın mı?',
+                text: 'Mevcut setin sayıları ve molaları sıfırlanır.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#54a0ff',
+                cancelButtonColor: '#3d3f5a',
+                confirmButtonText: 'Evet',
+                cancelButtonText: 'Hayır',
+                background: '#16213e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("scoreA").textContent = "0";
+                    document.getElementById("scoreB").textContent = "0";
+                    teamTimeouts = { A: 0, B: 0 };
+                    teamSubstitutions = { A: 0, B: 0 };
+                    updateStatsDisplay('A');
+                    updateStatsDisplay('B');
+                }
+            });
+        }
+
+        // Tüm Maçı Sıfırlama Onayı
+        function confirmResetScores() {
+            Swal.fire({
+                title: 'Tüm Maç Sıfırlansın mı?',
+                text: "Skorlar, setler, oyuncular ve olay geçmişi tamamen temizlenecektir.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ee5253',
+                cancelButtonColor: '#54a0ff',
+                confirmButtonText: 'Evet, Sıfırla',
+                cancelButtonText: 'İptal',
+                background: '#16213e',
+                color: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("scoreA").textContent = "0";
+                    document.getElementById("scoreB").textContent = "0";
+                    players.A = [];
+                    players.B = [];
+                    matchEvents = [];
+                    currentSet = 1;
+                    setsWon = { A: 0, B: 0 };
+                    teamTimeouts = { A: 0, B: 0 };
+                    teamSubstitutions = { A: 0, B: 0 };
+                    
+                    document.getElementById('setDisplay').textContent = "1. Set";
+                    document.getElementById('setsScoreDisplay').textContent = "0 - 0";
+                    updateStatsDisplay('A');
+                    updateStatsDisplay('B');
+
+                    renderPlayers('A');
+                    renderPlayers('B');
+                    renderTimeline();
+                    
+                    Swal.fire({
+                        title: 'Sıfırlandı!',
+                        icon: 'success',
+                        timer: 1200,
+                        showConfirmButton: false,
+                        background: '#16213e',
+                        color: '#fff'
+                    });
+                }
+            });
+        }
+
+        // Takım İsmi Değiştirme
+        async function changeTeamName(team) {
+            const currentElement = document.getElementById(`name${team}`);
+            const currentName = currentElement.childNodes[0].textContent.trim();
+
+            const { value: newName } = await Swal.fire({
+                title: 'Takım İsmini Değiştir',
+                input: 'text',
+                inputValue: currentName,
+                showCancelButton: true,
+                confirmButtonText: 'Kaydet',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#ff9f43',
+                cancelButtonColor: '#3d3f5a',
+                background: '#16213e',
+                color: '#fff'
+            });
+
+            if (newName) {
+                currentElement.innerHTML = `${newName} <i class="fas fa-pen" style="font-size:12px"></i>`;
+            }
+        }
+
+        // Tam Ekran Aç / Kapat Fonksiyonu
+function toggleFullScreen() {
+    const icon = document.getElementById("fullscreenIcon");
+    const text = document.getElementById("fullscreenText");
+
+    if (!document.fullscreenElement &&    // Standard JS
+        !document.webkitFullscreenElement && // Safari / Chrome
+        !document.msFullscreenElement) {     // IE / Edge
+        
+        // Tam Ekran Moduna Geç
+        if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+        } else if (document.documentElement.webkitRequestFullscreen) { /* Safari */
+            document.documentElement.webkitRequestFullscreen();
+        } else if (document.documentElement.msRequestFullscreen) { /* IE11 */
+            document.documentElement.msRequestFullscreen();
+        }
+
+        if (icon) icon.className = "fas fa-compress";
+        if (text) text.textContent = "Tam Ekrardan Çık";
+
+    } else {
+        
+        // Tam Ekran Modundan Çık
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) { /* Safari */
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) { /* IE11 */
+            document.msExitFullscreen();
+        }
+
+        if (icon) icon.className = "fas fa-expand";
+        if (text) text.textContent = "Tam Ekran";
+    }
+}
+
+// ESC veya başka bir şekilde tam ekrandan çıkılırsa buton ikonunu/yazısını otomatik güncelleme
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+document.addEventListener("msfullscreenchange", updateFullscreenButton);
+
+function updateFullscreenButton() {
+    const icon = document.getElementById("fullscreenIcon");
+    const text = document.getElementById("fullscreenText");
+
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+        if (icon) icon.className = "fas fa-expand";
+        if (text) text.textContent = "Tam Ekran";
+    } else {
+        if (icon) icon.className = "fas fa-compress";
+        if (text) text.textContent = "Tam Ekrandan Çık";
+    }
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spor Seçimi - Nova Score</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-card: #111827;
+            --bg-card-hover: #172033;
+            --bg-surface: #0d1320;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(56, 189, 248, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.16);
+            --football: #10b981;
+            --basketball: #f97316;
+            --tennis: #eab308;
+            --volleyball: #818cf8;
+            --warning-bg: rgba(245, 158, 11, 0.08);
+            --warning-border: rgba(245, 158, 11, 0.28);
+            --warning-text: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.11), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.09), transparent 45%),
+                var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 32px 20px 28px;
+            flex: 1;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+            border-color: var(--border-accent);
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .page-header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+        }
+
+        .join-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 18px 20px;
+            margin-bottom: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .join-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .join-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .join-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+        }
+
+        .join-sub {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .join-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .code-input {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            width: 155px;
+            text-align: center;
+            outline: none;
+        }
+
+        .code-input:focus {
+            border-color: var(--accent);
+        }
+
+        .join-btn {
+            background: var(--accent);
+            color: #06101d;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .sport-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 24px 20px;
+            text-align: left;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+            overflow: hidden;
+        }
+
+        .sport-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: var(--sport-color, var(--accent));
+        }
+
+        .sport-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+            border-color: var(--sport-color, var(--accent));
+        }
+
+        .sport-card[data-sport="football"] { --sport-color: var(--football); }
+        .sport-card[data-sport="basketball"] { --sport-color: var(--basketball); }
+        .sport-card[data-sport="tennis"] { --sport-color: var(--tennis); }
+        .sport-card[data-sport="volleyball"] { --sport-color: var(--volleyball); }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--sport-color, var(--accent));
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sport-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .sport-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .card-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--sport-color, var(--accent));
+        }
+
+        .notice-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px 18px;
+            border-radius: 14px;
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning-text);
+            font-size: 0.9rem;
+        }
+
+        .room-preview {
+            text-align: left;
+            font-size: 0.94rem;
+            line-height: 1.7;
+            color: #e2e8f0;
+        }
+
+        .room-preview-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: #0d1320;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 8px;
+        }
+
+        .room-preview-label {
+            color: #94a3b8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 520px) {
+            .join-controls {
+                width: 100%;
+            }
+
+            .code-input {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <a href="index.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Tanıtıma Dön
+            </a>
+            <span class="brand-badge">
+                <i class="fa-solid fa-cloud"></i>
+                Nova Score • Spor Seçimi
+            </span>
+        </div>
+
+        <header class="page-header">
+            <h1>Skorbord Seçin</h1>
+            <p>Yeni maç başlatmak için spor dalını seçin veya 6 haneli kodla canlı bulut odasına katılın.</p>
+        </header>
+
+        <section class="join-box" aria-label="6 Haneli Kod ile Oda Girişi">
+            <div class="join-label">
+                <div class="join-icon">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <div>
+                    <div class="join-title">Canlı Odaya Katıl</div>
+                    <div class="join-sub">6 haneli kodu girin; giriş öncesi spor türü, skor ve süreyi görün.</div>
+                </div>
+            </div>
+            <div class="join-controls">
+                <input
+                    type="text"
+                    id="roomCodeInput"
+                    class="code-input"
+                    maxlength="6"
+                    placeholder="6 HANELİ"
+                    autocomplete="off"
+                    onkeydown="if (event.key === 'Enter') joinByCode()"
+                >
+                <button type="button" class="join-btn" onclick="joinByCode()">
+                    <i class="fa-solid fa-right-to-bracket"></i> Odayı Bul
+                </button>
+            </div>
+        </section>
+
+        <main class="sports-grid">
+            <button type="button" class="sport-card" data-sport="football" onclick="openScoreboard('football.html', 'Futbol Skorbordu')">
+                <div>
+                    <div class="icon-box">
+                        <i class="fa-regular fa-futbol"></i>
+                    </div>
+                    <h2 class="sport-title" style="margin-top: 16px;">Futbol Skorbordu</h2>
+                    <p class="sport-desc">Süre, duraklama, devre yönetimi, gol/kart ve canlı yayın.</p>
+                </div>
+                <span class="card-action">
+                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                </span>
+            </button>
+
+            <button type="button" class="sport-card" data-sport="basketball" onclick="openScoreboard('basketball.html', 'Basketbol Skorbordu')">
+                <div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-basketball"></i>
+                    </div>
+                    <h2 class="sport-title" style="margin-top: 16px;">Basketbol Skorbordu</h2>
+                    <p class="sport-desc">Periyotlar, 1-2-3 sayılık atışlar ve hızlı sayı yönetimi.</p>
+                </div>
+                <span class="card-action">
+                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                </span>
+            </button>
+
+            <button type="button" class="sport-card" data-sport="tennis" onclick="openScoreboard('tennis.html', 'Tenis Skorbordu')">
+                <div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-table-tennis-paddle-ball"></i>
+                    </div>
+                    <h2 class="sport-title" style="margin-top: 16px;">Tenis Skorbordu</h2>
+                    <p class="sport-desc">Set ve oyun puanlarını adım adım takip edin.</p>
+                </div>
+                <span class="card-action">
+                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                </span>
+            </button>
+
+            <button type="button" class="sport-card" data-sport="volleyball" onclick="openScoreboard('volleyball.html', 'Voleybol Skorbordu')">
+                <div>
+                    <div class="icon-box">
+                        <i class="fa-solid fa-volleyball"></i>
+                    </div>
+                    <h2 class="sport-title" style="margin-top: 16px;">Voleybol Skorbordu</h2>
+                    <p class="sport-desc">Set sayıları ve ralli puanlarını kolayca güncelleyin.</p>
+                </div>
+                <span class="card-action">
+                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                </span>
+            </button>
+        </main>
+
+        <div class="notice-box" role="note">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+                <strong>Bilgilendirme:</strong> Bu uygulama yalnızca sanal bir skorbord sağlar ve gerçek maç sonuçlarını yansıtmaz.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        2026 © Nova Score. Tüm hakları saklıdır.
+    </footer>
+
+    <script>
+        const SUPABASE_URL = 'https://svkspxcumzlrrpsitbmp.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qYE2tRGTboTBdwjd0BFhcw_UZUIFuc5';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        function formatSeconds(sec) {
+            const m = Math.floor((sec || 0) / 60);
+            const s = (sec || 0) % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        async function joinByCode() {
+            const input = document.getElementById('roomCodeInput');
+            const code = input.value.trim().toUpperCase();
+
+            if (!/^[A-Z0-9]{6}$/.test(code)) {
+                Swal.fire({
+                    title: 'Geçersiz Kod',
+                    text: 'Lütfen 6 karakterli harf ve rakamlardan oluşan oda kodunu girin.',
+                    icon: 'warning',
+                    confirmButtonText: 'Tamam',
+                    confirmButtonColor: '#38bdf8',
+                    background: '#111827',
+                    color: '#f8fafc'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Bulut Kontrol Ediliyor...',
+                text: `"${code}" odası aranıyor...`,
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading(),
+                background: '#111827',
+                color: '#f8fafc'
+            });
+
+            const { data: room, error } = await db
+                .from('nova_rooms')
+                .select('*')
+                .eq('code', code)
+                .maybeSingle();
+
+            if (error || !room) {
+                Swal.fire({
+                    title: 'Oda Bulunamadı',
+                    text: `"${code}" koduna ait aktif bir bulut odası bulunamadı.`,
+                    icon: 'error',
+                    confirmButtonText: 'Tamam',
+                    confirmButtonColor: '#38bdf8',
+                    background: '#111827',
+                    color: '#f8fafc'
+                });
+                return;
+            }
+
+            const sportTypeLabel = room.sport_type || 'Futbol';
+            const elapsedStr = formatSeconds(room.total_seconds);
+            const halfTimeMins = room.half_time_minutes ?? 15;
+            const targetPage = room.target_page || 'football.html';
+
+            Swal.fire({
+                title: `Bulut Odası: ${code}`,
+                html: `
+                    <div class="room-preview">
+                        <div class="room-preview-row">
+                            <span class="room-preview-label">Spor Türü:</span>
+                            <strong>${sportTypeLabel}</strong>
+                        </div>
+                        <div class="room-preview-row">
+                            <span class="room-preview-label">Karşılaşma:</span>
+                            <strong>${room.team_a || 'Takım A'} ${room.score_a ?? 0} - ${room.score_b ?? 0} ${room.team_b || 'Takım B'}</strong>
+                        </div>
+                        <div class="room-preview-row">
+                            <span class="room-preview-label">Süre:</span>
+                            <strong>${elapsedStr} (${room.period_name || '1. Devre'})</strong>
+                        </div>
+                        <div class="room-preview-row">
+                            <span class="room-preview-label">Devre Arası:</span>
+                            <strong>${halfTimeMins} Dakika</strong>
+                        </div>
+                    </div>
+                `,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Canlı Skorbordu İzle',
+                cancelButtonText: 'Vazgeç',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#334155',
+                background: '#111827',
+                color: '#f8fafc'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const separator = targetPage.includes('?') ? '&' : '?';
+                    window.location.href = `${targetPage}${separator}room=${encodeURIComponent(code)}&view=1`;
+                }
+            });
+        }
+
+        function openScoreboard(targetPage, sportName) {
+            Swal.fire({
+                title: sportName,
+                text: 'Skorbord ekranına yönlendiriliyorsunuz...',
+                icon: 'info',
+                background: '#111827',
+                color: '#f8fafc',
+                showConfirmButton: false,
+                timer: 500,
+                timerProgressBar: true
+            }).then(() => {
+                window.location.href = targetPage;
+            });
+        }
+    </script>
+</body>
+</html>

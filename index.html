@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Score - Bulut Sanal Skorbord</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --bg-main: #080c14;
+            --bg-card: #111827;
+            --bg-card-elevated: #172033;
+            --bg-surface: #0c121e;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(56, 189, 248, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.16);
+            --football: #10b981;
+            --warning: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.13), transparent 42%),
+                radial-gradient(circle at 85% 45%, rgba(16, 185, 129, 0.11), transparent 45%),
+                var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 28px 20px 44px;
+            flex: 1;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .quick-info-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .quick-info-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--border-accent);
+        }
+
+        /* Üst Başlık */
+        .hero-header {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 48px;
+        }
+
+        .hero-header h1 {
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #ffffff 15%, #7dd3fc 60%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+
+        /* Zig-Zag Tanıtım Satırları */
+        .feature-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 44px;
+            margin-bottom: 52px;
+        }
+
+        .feature-row {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 38px;
+            align-items: center;
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.88), rgba(12, 18, 30, 0.88));
+            border: 1px solid var(--border-subtle);
+            border-radius: 26px;
+            padding: 30px 32px;
+            box-shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.85);
+        }
+
+        /* 2. Satırda Telefon Sağda, Bilgi Solda */
+        .feature-row.reverse {
+            grid-template-columns: 1fr 320px;
+        }
+
+        .feature-row.reverse .phone-col {
+            order: 2;
+        }
+
+        .feature-row.reverse .info-col {
+            order: 1;
+        }
+
+        .phone-col {
+            display: flex;
+            justify-content: center;
+        }
+
+        .info-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .step-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.13);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .step-tag.blue {
+            background: var(--accent-glow);
+            border-color: rgba(56, 189, 248, 0.3);
+            color: var(--accent);
+        }
+
+        .info-col h2 {
+            font-size: clamp(1.45rem, 3vw, 1.95rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .info-col p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+        }
+
+        .info-bullets {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 4px;
+            font-size: 0.93rem;
+            color: #cbd5e1;
+        }
+
+        .info-bullets li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .info-bullets i {
+            color: var(--football);
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Uzun Telefon Çerçevesi */
+        .phone-device {
+            width: 100%;
+            max-width: 305px;
+            min-height: 550px;
+            background: #05080f;
+            border: 3px solid #26334a;
+            border-radius: 38px;
+            padding: 12px;
+            box-shadow: 0 26px 54px -18px rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-statusbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 10px 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .phone-notch {
+            width: 72px;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+        }
+
+        .phone-viewport {
+            background: var(--bg-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 26px;
+            padding: 13px;
+            color: var(--text-primary);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .phone-homebar {
+            width: 96px;
+            height: 4px;
+            background: #334155;
+            border-radius: 999px;
+            margin: 10px auto 2px;
+        }
+
+        .ui-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-size: 0.7rem;
+        }
+
+        .ui-pill-green {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .ui-pill-blue {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .ui-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .ui-clock-row {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 10px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .ui-period {
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .ui-timer {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1.25;
+            margin-top: 2px;
+        }
+
+        .ui-btn-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .ui-mini-btn {
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 7px 4px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-align: center;
+            color: #e2e8f0;
+        }
+
+        .ui-mini-btn.start {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+        }
+
+        .ui-mini-btn.stoppage {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+        }
+
+        .ui-mini-btn.period {
+            background: rgba(168, 85, 247, 0.14);
+            border-color: rgba(168, 85, 247, 0.35);
+            color: #d8b4fe;
+        }
+
+        .ui-teams-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .ui-team-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            padding: 13px 8px;
+            text-align: center;
+        }
+
+        .ui-team-name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ui-team-score {
+            font-size: 1.85rem;
+            font-weight: 800;
+            margin: 6px 0 8px;
+            line-height: 1.1;
+        }
+
+        .ui-steppers {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .ui-step {
+            width: 28px;
+            height: 23px;
+            border-radius: 7px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+        }
+
+        .ui-section-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .ui-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ui-list-item {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 9px;
+            font-size: 0.7rem;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ui-code-display {
+            background: var(--bg-surface);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        /* En Altta İndirme ve Giriş Bölümü */
+        .bottom-cta-box {
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(12, 18, 30, 0.96));
+            border: 1px solid var(--border-accent);
+            border-radius: 26px;
+            padding: 38px 24px;
+            text-align: center;
+            box-shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.88);
+        }
+
+        .bottom-cta-box h2 {
+            font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .bottom-cta-box p {
+            max-width: 560px;
+            margin: 0 auto 24px;
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+        }
+
+        .cta-stack {
+            max-width: 400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-apk {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 14px;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #04130d;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: transform 0.18s ease, filter 0.18s ease;
+        }
+
+        .btn-apk:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .btn-web-enter {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border-accent);
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        }
+
+        .btn-web-enter:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent);
+            background: #1d2b47;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 840px) {
+            .feature-row,
+            .feature-row.reverse {
+                grid-template-columns: 1fr;
+                padding: 24px 20px;
+                gap: 24px;
+            }
+
+            .feature-row.reverse .phone-col {
+                order: 1;
+            }
+
+            .feature-row.reverse .info-col {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <span class="brand-badge">
+                <i class="fa-solid fa-bolt"></i>
+                Nova Score Cloud
+            </span>
+            <button type="button" class="quick-info-btn" onclick="showUsageGuide()">
+                <i class="fa-regular fa-circle-question"></i>
+                Nasıl Kullanılır?
+            </button>
+        </div>
+
+        <header class="hero-header">
+            <h1>Nova Score</h1>
+            <p>
+                Halı saha karşılaşmaları, okul turnuvaları ve sanal lig maçları için geliştirilmiş bulut destekli canlı skorbord.
+                Maçı yönetin, istatistikleri kaydedin ve 6 haneli kodla herkesin telefonundan canlı izlemesini sağlayın.
+            </p>
+        </header>
+
+        <!-- Zig-Zag Tanıtım Bölümleri (1: Resim Solda | 2: Resim Sağda | 3: Resim Solda) -->
+        <main class="feature-rows">
+            <!-- 1. Satır: Resim Solda, Bilgi Sağda -->
+            <section class="feature-row">
+                <div class="phone-col">
+                    <div class="phone-device">
+                        <div class="phone-statusbar">
+                            <span>15:48</span>
+                            <span class="phone-notch"></span>
+                            <span>5G • %84</span>
+                        </div>
+                        <div class="phone-viewport">
+                            <div>
+                                <div class="ui-topbar">
+                                    <span class="ui-pill-green"><i class="fa-regular fa-futbol"></i> Futbol</span>
+                                    <span class="ui-pill-blue">1. Devre</span>
+                                </div>
+
+                                <div class="ui-card">
+                                    <div class="ui-clock-row">
+                                        <div class="ui-period">1. DEVRE • +2 DK</div>
+                                        <div class="ui-timer">38:42</div>
+                                    </div>
+
+                                    <div class="ui-btn-strip">
+                                        <div class="ui-mini-btn start"><i class="fa-solid fa-pause"></i> Duraklat</div>
+                                        <div class="ui-mini-btn stoppage"><i class="fa-solid fa-plus"></i> +DK</div>
+                                        <div class="ui-mini-btn period"><i class="fa-solid fa-flag"></i> Devre</div>
+                                    </div>
+
+                                    <div class="ui-teams-grid">
+                                        <div class="ui-team-box">
+                                            <div class="ui-team-name">Trabzonspor</div>
+                                            <div class="ui-team-score">2</div>
+                                            <div class="ui-steppers">
+                                                <span class="ui-step">+</span>
+                                                <span class="ui-step">-</span>
+                                            </div>
+                                        </div>
+                                        <div class="ui-team-box">
+                                            <div class="ui-team-name">Beşiktaş</div>
+                                            <div class="ui-team-score">1</div>
+                                            <div class="ui-steppers">
+                                                <span class="ui-step">+</span>
+                                                <span class="ui-step">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ui-card" style="margin-bottom: 0;">
+                                <div class="ui-section-title">Maç Durumu</div>
+                                <div class="ui-list">
+                                    <div class="ui-list-item">
+                                        <span>Devre Arası</span>
+                                        <strong>15 Dakika</strong>
+                                    </div>
+                                    <div class="ui-list-item">
+                                        <span>Bulut Yayını</span>
+                                        <strong style="color: #6ee7b7;">Aktif</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-homebar"></div>
+                    </div>
+                </div>
+
+                <div class="info-col">
+                    <span class="step-tag"><i class="fa-solid fa-stopwatch"></i> Canlı Maç Kontrolü</span>
+                    <h2>Skor, Kronometre ve Devre Yönetimi Tek Ekranda</h2>
+                    <p>
+                        Maç saatini saniyesi saniyesine başlatıp duraklatın, uzatma dakikalarını (+DK) ekleyin
+                        ve devre aralarını ayarlayarak karşılaşmayı gerçek bir yayın paneli gibi yönetin.
+                    </p>
+                    <ul class="info-bullets">
+                        <li><i class="fa-solid fa-circle-check"></i><span>Tek dokunuşla takım isimlerini düzenleme ve anlık skor artırma/azaltma.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>45. ve 90. dakikalarda otomatik devre sonu uyarısı ve uzatma devreleri.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Futbol, Basketbol, Tenis ve Voleybol için ayrı özel skorbord ekranları.</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 2. Satır: Bilgi Solda, Resim Sağda -->
+            <section class="feature-row reverse">
+                <div class="phone-col">
+                    <div class="phone-device">
+                        <div class="phone-statusbar">
+                            <span>15:49</span>
+                            <span class="phone-notch"></span>
+                            <span>5G • %84</span>
+                        </div>
+                        <div class="phone-viewport">
+                            <div>
+                                <div class="ui-topbar">
+                                    <span class="ui-pill-blue"><i class="fa-solid fa-shield-halved"></i> Kadro &amp; Anlar</span>
+                                    <span class="ui-pill-green">2026/27</span>
+                                </div>
+
+                                <div class="ui-card">
+                                    <div class="ui-section-title">Oyuncu İstatistikleri</div>
+                                    <div class="ui-list">
+                                        <div class="ui-list-item">
+                                            <span><strong>#10</strong> Ernest Muçi</span>
+                                            <span>⚽ 1 🅰️ 1</span>
+                                        </div>
+                                        <div class="ui-list-item">
+                                            <span><strong>#9</strong> Franculino Djú</span>
+                                            <span>⚽ 1</span>
+                                        </div>
+                                        <div class="ui-list-item">
+                                            <span><strong>#8</strong> Batista Mendy</span>
+                                            <span>🟨 1</span>
+                                        </div>
+                                        <div class="ui-list-item">
+                                            <span><strong>#11</strong> Mohamed Salah</span>
+                                            <span>🅰️ 1</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ui-card" style="margin-bottom: 0;">
+                                <div class="ui-section-title">Maçın Önemli Anları</div>
+                                <div class="ui-list">
+                                    <div class="ui-list-item">
+                                        <span>⚽ [34:10] Muçi - GOL!</span>
+                                    </div>
+                                    <div class="ui-list-item">
+                                        <span>🟨 [27:45] Mendy - Sarı Kart</span>
+                                    </div>
+                                    <div class="ui-list-item">
+                                        <span>⚽ [19:05] Djú - GOL!</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-homebar"></div>
+                    </div>
+                </div>
+
+                <div class="info-col">
+                    <span class="step-tag blue"><i class="fa-solid fa-users"></i> Kadro &amp; İstatistik</span>
+                    <h2>2026/27 Kadrolarını Yükle, Gol ve Kartları Dakikasıyla İşle</h2>
+                    <p>
+                        Hazır 2026/27 takım kadrolarını saniyeler içinde sahaya sürün ya da kendi halı saha kadronuzu
+                        forma numaralarıyla ekleyin. Yapılan her hamle maç kronolojisine otomatik kaydedilir.
+                    </p>
+                    <ul class="info-bullets">
+                        <li><i class="fa-solid fa-circle-check"></i><span>Oyuncuya tıklayarak gol, asist, sarı kart ve kırmızı kart işleme.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Gol eklendiğinde takım skorunun otomatik olarak güncellenmesi.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Maç sonunda tüm olayları ve istatistikleri JSON dosyası olarak indirme.</span></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 3. Satır: Resim Solda, Bilgi Sağda -->
+            <section class="feature-row">
+                <div class="phone-col">
+                    <div class="phone-device">
+                        <div class="phone-statusbar">
+                            <span>15:50</span>
+                            <span class="phone-notch"></span>
+                            <span>5G • %84</span>
+                        </div>
+                        <div class="phone-viewport">
+                            <div>
+                                <div class="ui-topbar">
+                                    <span class="ui-pill-blue"><i class="fa-solid fa-cloud"></i> Bulut Yayın</span>
+                                    <span class="ui-pill-green">Herkese Açık</span>
+                                </div>
+
+                                <div class="ui-card">
+                                    <div class="ui-section-title">Canlı Oda Kodu</div>
+                                    <div class="ui-code-display">ODA: 8K4M2P</div>
+                                    <div class="ui-list">
+                                        <div class="ui-list-item">
+                                            <span>Spor Türü</span>
+                                            <strong>Futbol</strong>
+                                        </div>
+                                        <div class="ui-list-item">
+                                            <span>Devre Arası</span>
+                                            <strong>15 Dakika</strong>
+                                        </div>
+                                        <div class="ui-list-item">
+                                            <span>İzleyici Modu</span>
+                                            <strong>Canlı Sync</strong>
+                                        </div>
+                                        <div class="ui-list-item">
+                                            <span>Bulut Altyapısı</span>
+                                            <strong>Supabase Realtime</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ui-card" style="margin-bottom: 0;">
+                                <div class="ui-mini-btn stoppage" style="padding: 9px; margin-bottom: 7px;">
+                                    <i class="fa-solid fa-link"></i> İzleme Linkini Kopyala
+                                </div>
+                                <div class="ui-mini-btn period" style="padding: 8px;">
+                                    <i class="fa-solid fa-file-code"></i> JSON Olarak İndir
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-homebar"></div>
+                    </div>
+                </div>
+
+                <div class="info-col">
+                    <span class="step-tag"><i class="fa-solid fa-cloud-bolt"></i> Gerçek Zamanlı Bulut</span>
+                    <h2>6 Haneli Oda Koduyla Farklı Cihazlardan Canlı İzleme</h2>
+                    <p>
+                        Ayarlar menüsünden odanızı <strong>Herkese Açık</strong> yaptığınızda bulutta size özel 6 haneli bir kod üretilir.
+                        Arkadaşlarınız bu kodu girdiğinde skoru ve akan süreyi sayfayı yenilemeden canlı görür.
+                    </p>
+                    <ul class="info-bullets">
+                        <li><i class="fa-solid fa-circle-check"></i><span>Giriş öncesi karşılaşma skorunu, süreyi ve spor türünü önizleme.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>İzleyici ekranında düzenleme tuşları gizli, yalnızca temiz canlı yayın görünümü.</span></li>
+                        <li><i class="fa-solid fa-circle-check"></i><span>Özel takım/turnuva logosu ekleme ve tek tıkla izleme linki paylaşma.</span></li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- En Altta APK İndir ve Webden Gir Butonları -->
+        <section class="bottom-cta-box" aria-label="Uygulamaya Giriş">
+            <h2>Hemen Kullanmaya Başla</h2>
+            <p>
+                Android cihazına APK olarak indir veya hiçbir kurulum yapmadan doğrudan tarayıcı üzerinden skorbordunu aç.
+            </p>
+
+            <div class="cta-stack">
+                <a href="novascore.apk" download class="btn-apk" id="apkDownloadBtn" onclick="handleApkClick(event)">
+                    <i class="fa-brands fa-android"></i>
+                    APK İndir
+                </a>
+                <button type="button" class="btn-web-enter" onclick="window.location.href='skorbord.html'">
+                    <i class="fa-solid fa-globe"></i>
+                    Webden Gir
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        2026 © Nova Score. Tüm hakları saklıdır.
+    </footer>
+
+    <script>
+        const APK_DOWNLOAD_URL = 'novascore.apk';
+        document.getElementById('apkDownloadBtn').setAttribute('href', APK_DOWNLOAD_URL);
+
+        function handleApkClick(event) {
+            const href = event.currentTarget.getAttribute('href');
+            if (!href || href === '#') {
+                event.preventDefault();
+                Swal.fire({
+                    title: 'APK Hazırlanıyor',
+                    text: 'Android APK dosyası henüz yüklenmedi. İstersen hemen Webden Gir ile devam edebilirsin.',
+                    icon: 'info',
+                    confirmButtonText: 'Tamam',
+                    confirmButtonColor: '#10b981',
+                    background: '#111827',
+                    color: '#f8fafc'
+                });
+            }
+        }
+
+        function showUsageGuide() {
+            Swal.fire({
+                title: 'Nova Score Nasıl Kullanılır?',
+                html: `
+                    <div style="text-align: left; font-size: 0.95rem; line-height: 1.6; color: #cbd5e1;">
+                        <p style="margin-bottom: 10px;">1. En alttaki <strong>APK İndir</strong> ile Android uygulamasını alabilir veya <strong>Webden Gir</strong> ile spor seçim ekranına geçebilirsiniz.</p>
+                        <p style="margin-bottom: 10px;">2. Spor ekranında <strong>Ayarlar</strong> menüsünden <strong>Herkese Açık</strong> modunu seçtiğinizde 6 haneli canlı oda kodu oluşur.</p>
+                        <p>3. Bu kodu başka bir cihazdan girerek skoru ve süreyi canlı izleyebilirsiniz.</p>
+                    </div>
+                `,
+                icon: 'question',
+                confirmButtonText: 'Tamam',
+                confirmButtonColor: '#38bdf8',
+                background: '#111827',
+                color: '#f8fafc'
+            });
+        }
+    </script>
+</body>
+</html>

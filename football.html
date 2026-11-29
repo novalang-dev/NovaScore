@@ -1,0 +1,2389 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futbol Skorbordu - Nova Score</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-card: #111827;
+            --bg-card-elevated: #172033;
+            --bg-surface: #0d1320;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(56, 189, 248, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.16);
+            --football: #10b981;
+            --danger: #f43f5e;
+            --warning: #fbbf24;
+            --purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.11), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.11), transparent 45%),
+                var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1020px;
+            margin: 0 auto;
+            padding: 28px 20px 32px;
+            flex: 1;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+            border-color: var(--border-accent);
+            transform: translateY(-1px);
+        }
+
+        .top-badges {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sport-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--football);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .room-code-pill {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulseDot 1.6s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        #scoreboard {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.75);
+        }
+
+        .time-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--bg-surface);
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        .time-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .period-badge {
+            font-size: 0.86rem;
+            background: var(--accent-glow);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent);
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .halftime-info {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        .time-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            font-size: clamp(2.3rem, 6vw, 3.35rem);
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 0.04em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .time-container i {
+            color: var(--football);
+            font-size: 0.68em;
+        }
+
+        .stoppage-badge {
+            font-size: 1.25rem;
+            color: var(--football);
+            font-weight: 700;
+        }
+
+        .controls {
+            margin-bottom: 26px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            padding: 9px 15px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--bg-card-elevated);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .btn-start {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.38);
+            color: #6ee7b7;
+        }
+
+        .btn-stoppage {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+        }
+
+        .btn-secondary {
+            background: rgba(168, 85, 247, 0.14);
+            border-color: rgba(168, 85, 247, 0.35);
+            color: #d8b4fe;
+        }
+
+        .btn-settings {
+            background: rgba(251, 191, 36, 0.14);
+            border-color: rgba(251, 191, 36, 0.35);
+            color: #fde68a;
+        }
+
+        .btn-reset {
+            background: rgba(244, 63, 94, 0.14);
+            border-color: rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+        }
+
+        #teams {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .team-card {
+            border: 1px solid var(--border-subtle);
+            padding: 22px;
+            border-radius: 16px;
+            background: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .team-identity {
+            min-height: 68px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .team-crest-img {
+            width: 68px;
+            height: 68px;
+            object-fit: contain;
+            display: none;
+            cursor: pointer;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+            transition: transform 0.2s ease;
+        }
+
+        .team-crest-img:hover {
+            transform: scale(1.06);
+        }
+
+        .team-identity.has-logo .team-crest-img {
+            display: block;
+        }
+
+        .team-identity.has-logo .team-title,
+        .team-identity.has-logo .add-crest-btn {
+            display: none;
+        }
+
+        .team-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .team-title:hover {
+            color: var(--accent);
+        }
+
+        .team-title i {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .add-crest-btn {
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #7dd3fc;
+        }
+
+        .score {
+            font-size: clamp(3rem, 8vw, 4.25rem);
+            font-weight: 800;
+            margin: 12px 0;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.05;
+        }
+
+        .score-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .score-btn {
+            width: 44px;
+            height: 38px;
+            padding: 0;
+            border-radius: 10px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .score-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .player-section {
+            width: 100%;
+            margin-top: 18px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-select-team {
+            background: rgba(251, 191, 36, 0.14);
+            border-color: rgba(251, 191, 36, 0.35);
+            color: #fde68a;
+            width: 100%;
+        }
+
+        .btn-add-player {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            width: 100%;
+        }
+
+        .roster-group-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 4px 2px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--football);
+        }
+
+        .roster-group-header.bench {
+            color: var(--accent);
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-subtle);
+        }
+
+        .roster-count-badge {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .player-list {
+            list-style: none;
+            margin-top: 4px;
+            text-align: left;
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+
+        .player-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 9px 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .player-item:hover {
+            background: var(--bg-card-elevated);
+            border-color: var(--border-accent);
+        }
+
+        .player-item.subbed-out {
+            opacity: 0.62;
+            border-style: dashed;
+        }
+
+        .player-empty-note {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .player-stats {
+            white-space: nowrap;
+            font-size: 0.8rem;
+        }
+
+        .sub-tag-in {
+            color: #6ee7b7;
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+
+        .sub-tag-out {
+            color: #fda4af;
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+
+        .timeline-section {
+            margin-top: 24px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 20px;
+        }
+
+        .timeline-section h3 {
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .timeline-section h3 i {
+            color: var(--accent);
+        }
+
+        .timeline-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 10px 14px;
+        }
+
+        .timeline-item {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        /* İzleyici Modu (view=1) */
+        body.viewer-mode .controls,
+        body.viewer-mode .score-actions,
+        body.viewer-mode .player-section,
+        body.viewer-mode .back-link,
+        body.viewer-mode .add-crest-btn {
+            display: none !important;
+        }
+
+        body.viewer-mode .team-title,
+        body.viewer-mode .team-crest-img {
+            cursor: default;
+            pointer-events: none;
+        }
+
+        body.viewer-mode .team-title i {
+            display: none;
+        }
+
+        body.viewer-mode .team-crest-img {
+            width: 78px;
+            height: 78px;
+        }
+
+        body.viewer-mode .period-badge {
+            font-size: 0.78rem;
+            padding: 4px 11px;
+        }
+
+        body.viewer-mode .halftime-info {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+        }
+
+        body.viewer-mode .time-container {
+            justify-content: center;
+            margin: 2px auto 0;
+        }
+
+        body.viewer-mode #scoreboard {
+            max-width: 820px;
+            margin: 12px auto 0;
+        }
+
+        .settings-form {
+            text-align: left;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .settings-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .settings-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .settings-group {
+            margin-bottom: 14px;
+        }
+
+        .settings-grid-3 .settings-group,
+        .settings-grid-2 .settings-group {
+            margin-bottom: 0;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .settings-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: #cbd5e1;
+        }
+
+        .settings-input,
+        .settings-select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #0d1320;
+            color: #f8fafc;
+            font-size: 0.86rem;
+        }
+
+        .settings-file {
+            width: 100%;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .settings-clear-logo {
+            margin-top: 6px;
+            padding: 5px 8px;
+            font-size: 0.76rem;
+            border-radius: 7px;
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+            width: 100%;
+        }
+
+        .settings-code-box {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #7dd3fc;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-align: center;
+            display: none;
+        }
+
+        .settings-copy-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .settings-json-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            background: rgba(251, 191, 36, 0.14);
+            color: #fde68a;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 720px) {
+            #teams {
+                grid-template-columns: 1fr;
+            }
+
+            #scoreboard {
+                padding: 18px 14px;
+            }
+
+            .settings-grid-3,
+            .settings-grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <a href="skorbord.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i>
+                Spor Seçimine Dön
+            </a>
+            <div class="top-badges">
+                <span class="room-code-pill" id="roomCodePill" onclick="copyShareLink()" title="İzleme linkini kopyala">
+                    <span class="live-dot"></span>
+                    <span id="roomCodeText"></span>
+                </span>
+                <span class="sport-badge">
+                    <i class="fa-regular fa-futbol"></i>
+                    Nova Score • Futbol Skorbordu
+                </span>
+            </div>
+        </div>
+
+        <main id="scoreboard">
+            <div class="time-wrapper">
+                <div class="time-meta-row">
+                    <div class="period-badge" id="periodDisplay">1. Devre</div>
+                    <div class="halftime-info" id="matchDurationInfo">Maç: 90 dk • Tek Devre: 45 dk • Arası: 15 dk</div>
+                </div>
+                <div class="time-container">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span id="timerDisplay">00:00</span>
+                    <span class="stoppage-badge" id="stoppageDisplay"></span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button type="button" class="btn-start" id="startBtn" onclick="toggleTimer()">
+                    <i class="fa-solid fa-play"></i> Başlat
+                </button>
+                <button type="button" class="btn-stoppage" onclick="addStoppageTime()">
+                    <i class="fa-solid fa-plus"></i> Duraklatma Ekle
+                </button>
+                <button type="button" class="btn-secondary" onclick="setPeriod()">
+                    <i class="fa-solid fa-flag"></i> Devre Değiştir
+                </button>
+                <button type="button" class="btn-secondary" onclick="toggleFullScreen()">
+                    <i class="fa-solid fa-expand" id="fullscreenIcon"></i>
+                    <span id="fullscreenText">Tam Ekran</span>
+                </button>
+                <button type="button" class="btn-settings" onclick="openSettingsModal()">
+                    <i class="fa-solid fa-gear"></i> Ayarlar
+                </button>
+                <button type="button" class="btn-reset" onclick="confirmResetScores()">
+                    <i class="fa-solid fa-trash"></i> Sıfırla
+                </button>
+            </div>
+
+            <div id="teams">
+                <div class="team-card">
+                    <div class="team-identity" id="identityA">
+                        <img id="logoImgA" class="team-crest-img" alt="Takım A Arması" onclick="changeTeamLogo('A')" title="Armayı değiştir veya kaldır">
+                        <h2 class="team-title" onclick="changeTeamName('A')" id="nameA">
+                            Takım A <i class="fa-solid fa-pen"></i>
+                        </h2>
+                        <button type="button" class="add-crest-btn" onclick="changeTeamLogo('A')">
+                            <i class="fa-solid fa-image"></i> Arma Ekle
+                        </button>
+                    </div>
+
+                    <div class="score" id="scoreA">0</div>
+                    <div class="score-actions">
+                        <button type="button" class="score-btn" onclick="changeScore('A', 1)" aria-label="Takım A skor artır">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <button type="button" class="score-btn" onclick="changeScore('A', -1)" aria-label="Takım A skor azalt">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                    </div>
+
+                    <div class="player-section">
+                        <button type="button" class="btn-select-team" onclick="selectRealTeam('A')">
+                            <i class="fa-solid fa-shield-halved"></i> 2026/27 Takımı Yükle
+                        </button>
+                        <button type="button" class="btn-add-player" onclick="addPlayer('A')">
+                            <i class="fa-solid fa-user-plus"></i> Manuel Oyuncu Ekle
+                        </button>
+
+                        <div class="roster-group-header">
+                            <span><i class="fa-solid fa-shirt"></i> İlk 11 (Sahadakiler)</span>
+                            <span class="roster-count-badge" id="starterCountA">0/11</span>
+                        </div>
+                        <ul class="player-list" id="starterListA"></ul>
+
+                        <div class="roster-group-header bench">
+                            <span><i class="fa-solid fa-chair"></i> Yedekler</span>
+                            <span class="roster-count-badge" id="benchCountA">0</span>
+                        </div>
+                        <ul class="player-list" id="benchListA"></ul>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-identity" id="identityB">
+                        <img id="logoImgB" class="team-crest-img" alt="Takım B Arması" onclick="changeTeamLogo('B')" title="Armayı değiştir veya kaldır">
+                        <h2 class="team-title" onclick="changeTeamName('B')" id="nameB">
+                            Takım B <i class="fa-solid fa-pen"></i>
+                        </h2>
+                        <button type="button" class="add-crest-btn" onclick="changeTeamLogo('B')">
+                            <i class="fa-solid fa-image"></i> Arma Ekle
+                        </button>
+                    </div>
+
+                    <div class="score" id="scoreB">0</div>
+                    <div class="score-actions">
+                        <button type="button" class="score-btn" onclick="changeScore('B', 1)" aria-label="Takım B skor artır">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                        <button type="button" class="score-btn" onclick="changeScore('B', -1)" aria-label="Takım B skor azalt">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                    </div>
+
+                    <div class="player-section">
+                        <button type="button" class="btn-select-team" onclick="selectRealTeam('B')">
+                            <i class="fa-solid fa-shield-halved"></i> 2026/27 Takımı Yükle
+                        </button>
+                        <button type="button" class="btn-add-player" onclick="addPlayer('B')">
+                            <i class="fa-solid fa-user-plus"></i> Manuel Oyuncu Ekle
+                        </button>
+
+                        <div class="roster-group-header">
+                            <span><i class="fa-solid fa-shirt"></i> İlk 11 (Sahadakiler)</span>
+                            <span class="roster-count-badge" id="starterCountB">0/11</span>
+                        </div>
+                        <ul class="player-list" id="starterListB"></ul>
+
+                        <div class="roster-group-header bench">
+                            <span><i class="fa-solid fa-chair"></i> Yedekler</span>
+                            <span class="roster-count-badge" id="benchCountB">0</span>
+                        </div>
+                        <ul class="player-list" id="benchListB"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-section">
+                <h3><i class="fa-solid fa-list-ul"></i> Maçın Önemli Anları</h3>
+                <ul class="timeline-list" id="matchTimeline">
+                    <li class="timeline-item">Henüz bir olay gerçekleşmedi.</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        2026 © Nova Score. Bulut tabanlı sanal skorbord uygulamasıdır.
+    </footer>
+
+    <script>
+        const SUPABASE_URL = 'https://svkspxcumzlrrpsitbmp.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qYE2tRGTboTBdwjd0BFhcw_UZUIFuc5';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        const swalTheme = {
+            background: '#111827',
+            color: '#f8fafc'
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const joinedRoomCode = (urlParams.get('room') || '').trim().toUpperCase();
+        const isViewerMode = urlParams.get('view') === '1' && Boolean(joinedRoomCode);
+
+        let timerInterval = null;
+        let viewerTickInterval = null;
+        let totalSeconds = 0;
+        let isRunning = false;
+        let stoppageMinutes = 0;
+        let currentPeriod = 1;
+
+        let singleHalfMinutes = 45;
+        let totalMatchMinutes = 90;
+        let halfTimeMinutes = 15;
+
+        let visibilityMode = 'private';
+        let roomCode = '';
+        let teamLogos = { A: '', B: '' };
+        let syncTimeout = null;
+
+        // 2026-27 Trendyol Süper Lig Tüm 18 Takım Kadroları (İlk 11 + Yedekler)
+        const superLigDatabase = {
+            "Galatasaray (2026/27)": [
+                { number: "1", name: "Uğurcan Çakır" },
+                { number: "90", name: "Wilfried Singo" },
+                { number: "6", name: "Davinson Sánchez" },
+                { number: "42", name: "Abdülkerim Bardakcı" },
+                { number: "4", name: "İsmail Jakobs" },
+                { number: "34", name: "Lucas Torreira" },
+                { number: "20", name: "Gabriel Sara" },
+                { number: "11", name: "Yunus Akgün" },
+                { number: "10", name: "Aleksey Batrakov" },
+                { number: "53", name: "Barış Alper Yılmaz" },
+                { number: "45", name: "Victor Osimhen" },
+                { number: "19", name: "Günay Güvenç" },
+                { number: "3", name: "El Chadaille Bitshiabu" },
+                { number: "88", name: "Eren Elmalı" },
+                { number: "99", name: "Mario Lemina" },
+                { number: "9", name: "Mauro Icardi" }
+            ],
+            "Trabzonspor (2026/27)": [
+                { number: "24", name: "André Onana" },
+                { number: "20", name: "Wagner Pina" },
+                { number: "15", name: "Stefan Savić" },
+                { number: "44", name: "Arseniy Batagov" },
+                { number: "19", name: "Mustafa Eskihellaç" },
+                { number: "3", name: "Batista Mendy" },
+                { number: "6", name: "Fabinho" },
+                { number: "7", name: "Ernest Muçi" },
+                { number: "10", name: "Muhammed Salah" },
+                { number: "70", name: "Noah Saviolo" },
+                { number: "9", name: "Franculino Djú" },
+                { number: "25", name: "Onuralp Çevikkan" },
+                { number: "4", name: "Samet Akaydin" },
+                { number: "39", name: "Cenk Özkacar" },
+                { number: "27", name: "Chibuike Nwaiwu" },
+                { number: "55", name: "Sidny Lopes Cabral" },
+                { number: "5", name: "Okay Yokuşlu" },
+                { number: "8", name: "Benjamin Bouchouari" },
+                { number: "26", name: "Tim Jabol-Folcarelli" },
+                { number: "17", name: "Ruslan Malinovski" },
+                { number: "11", name: "Ozan Tufan" },
+                { number: "30", name: "Paul Onuachu" },
+                { number: "14", name: "Umut Nayir" }
+            ],
+            "Amed SFK (2026/27)": [
+                { number: "40", name: "Alban Lafont" },
+                { number: "3", name: "Miraç Acer" },
+                { number: "4", name: "David Bates" },
+                { number: "5", name: "Lumbardh Dellova" },
+                { number: "17", name: "Cengiz Umut Meraş" },
+                { number: "6", name: "Cem Üstündağ" },
+                { number: "8", name: "Furkan Soyalp" },
+                { number: "10", name: "Samuel Ballet" },
+                { number: "11", name: "Yira Collins Sor" },
+                { number: "7", name: "Ermal Krasniqi" },
+                { number: "45", name: "Mbaye Diagne" },
+                { number: "27", name: "Mustafa Burak Bozan" },
+                { number: "22", name: "Rayan Raveloson" }
+            ],
+            "Beşiktaş (2026/27)": [
+                { number: "1", name: "Alexander Nübel" },
+                { number: "62", name: "Michael Murillo" },
+                { number: "12", name: "Emmanuel Agbadou" },
+                { number: "53", name: "Emirhan Topçu" },
+                { number: "33", name: "Rıdvan Yılmaz" },
+                { number: "4", name: "Wilfred Ndidi" },
+                { number: "10", name: "Orkun Kökçü" },
+                { number: "7", name: "Milot Rashica" },
+                { number: "18", name: "Václav Černý" },
+                { number: "19", name: "Leandro Trossard" },
+                { number: "28", name: "Dušan Vlahović" },
+                { number: "80", name: "Doğan Alemdar" },
+                { number: "35", name: "Tiago Djaló" },
+                { number: "50", name: "Ümit Akdağ" },
+                { number: "11", name: "Kassoum Ouattara" },
+                { number: "6", name: "Salih Özcan" },
+                { number: "21", name: "Fabio Miretti" },
+                { number: "15", name: "Junior Olaitan" },
+                { number: "8", name: "Kartal Kayra Yılmaz" },
+                { number: "17", name: "Ernest Poku" },
+                { number: "9", name: "Oh Hyeon-gyu" },
+                { number: "90", name: "Semih Kılıçsoy" }
+            ],
+            "Fenerbahçe (2026/27)": [
+                { number: "40", name: "Mert Günok" },
+                { number: "18", name: "Mert Müldür" },
+                { number: "37", name: "Milan Škriniar" },
+                { number: "15", name: "Nathan Aké" },
+                { number: "3", name: "Archie Brown" },
+                { number: "5", name: "İsmail Yüksek" },
+                { number: "6", name: "Mattéo Guendouzi" },
+                { number: "11", name: "Mason Greenwood" },
+                { number: "10", name: "Marco Asensio" },
+                { number: "7", name: "Kerem Aktürkoğlu" },
+                { number: "9", name: "Romelu Lukaku" },
+                { number: "13", name: "Tarık Çetin" },
+                { number: "4", name: "Çağlar Söyüncü" },
+                { number: "14", name: "Yiğit Efe Demir" },
+                { number: "8", name: "Mert Hakan Yandaş" },
+                { number: "17", name: "İrfan Can Kahveci" }
+            ],
+            "Kasımpaşa (2026/27)": [
+                { number: "1", name: "Andreas Gianniotis" },
+                { number: "22", name: "Cláudio Winck" },
+                { number: "4", name: "Kenneth Omeruo" },
+                { number: "5", name: "Yasin Özcan" },
+                { number: "12", name: "Murtaza bin Yunus" },
+                { number: "6", name: "Gökhan Gül" },
+                { number: "14", name: "Aytaç Kara" },
+                { number: "8", name: "Haris Hajradinović" },
+                { number: "7", name: "Mamadou Fall" },
+                { number: "11", name: "Mortadha Ben Ouanes" },
+                { number: "9", name: "Nuno Da Costa" },
+                { number: "25", name: "Ali Emre Yanar" },
+                { number: "35", name: "Sadık Çiftpınar" }
+            ],
+            "İstanbul Başakşehir (2026/27)": [
+                { number: "16", name: "Muhammed Şengezer" },
+                { number: "42", name: "Ömer Ali Şahiner" },
+                { number: "5", name: "Léo Duarte" },
+                { number: "27", name: "Ousseynou Ba" },
+                { number: "3", name: "Lucas Lima" },
+                { number: "6", name: "Onur Ergün" },
+                { number: "8", name: "Olivier Kemen" },
+                { number: "10", name: "Berkay Özcan" },
+                { number: "7", name: "Serdar Gürler" },
+                { number: "23", name: "Deniz Türüç" },
+                { number: "9", name: "Krzysztof Piątek" },
+                { number: "1", name: "Volkan Babacan" },
+                { number: "20", name: "Umut Güneş" },
+                { number: "11", name: "Philippe Keny" }
+            ],
+            "Kocaelispor (2026/27)": [
+                { number: "1", name: "Gökhan Değirmenci" },
+                { number: "32", name: "Mehmet Yılmaz" },
+                { number: "5", name: "Aaron Appindangoyé" },
+                { number: "4", name: "Tarkan Serbest" },
+                { number: "14", name: "Muharrem Cinan" },
+                { number: "6", name: "Josip Vuković" },
+                { number: "8", name: "Yusuf Cihat Çelik" },
+                { number: "10", name: "Pedrinho" },
+                { number: "7", name: "Oğulcan Çağlayan" },
+                { number: "11", name: "Ryan Mendes" },
+                { number: "9", name: "Bruno Petković" },
+                { number: "35", name: "Harun Tekin" },
+                { number: "99", name: "Markao" }
+            ],
+            "Çaykur Rizespor (2026/27)": [
+                { number: "1", name: "Tarık Çetin" },
+                { number: "37", name: "Muhammet Taha Şahin" },
+                { number: "4", name: "Attila Mocsi" },
+                { number: "27", name: "Khusniddin Alikulov" },
+                { number: "5", name: "Casper Højer" },
+                { number: "8", name: "Taylan Antalyalı" },
+                { number: "6", name: "İbrahim Olawoyin" },
+                { number: "10", name: "Dal Varešanović" },
+                { number: "7", name: "Benhur Keser" },
+                { number: "11", name: "Gustavo Sauer" },
+                { number: "9", name: "Ali Sowe" },
+                { number: "23", name: "Gökhan Akkan" },
+                { number: "19", name: "Vaclav Jurecka" }
+            ],
+            "Göztepe (2026/27)": [
+                { number: "1", name: "Mateusz Lis" },
+                { number: "30", name: "Nazım Sangaré" },
+                { number: "4", name: "Taha Altıkardeş" },
+                { number: "26", name: "Malcom Bokele" },
+                { number: "75", name: "Amin Cherni" },
+                { number: "6", name: "Anthony Dennis" },
+                { number: "8", name: "Ahmed Ildız" },
+                { number: "10", name: "David Tijanić" },
+                { number: "7", name: "Matsuki Kuryu" },
+                { number: "11", name: "Juan" },
+                { number: "9", name: "Rômulo" },
+                { number: "25", name: "Luka Gugeshashvili" },
+                { number: "19", name: "Noah Sonko Sundberg" }
+            ],
+            "Çorum FK (2026/27)": [
+                { number: "1", name: "Hasan Hüseyin Akınay" },
+                { number: "22", name: "Kerem Kalafat" },
+                { number: "4", name: "Zargo Touré" },
+                { number: "19", name: "Landry Dimata" },
+                { number: "5", name: "Erkan Kaş" },
+                { number: "6", name: "Atakan Akkaynak" },
+                { number: "8", name: "Ferhat Yazgan" },
+                { number: "10", name: "Fredy" },
+                { number: "17", name: "Cengiz Ünder" },
+                { number: "7", name: "Geraldo" },
+                { number: "9", name: "Thomas Verheydt" },
+                { number: "34", name: "Mahmut Eren Güler" },
+                { number: "20", name: "Suat Kaya" }
+            ],
+            "Erzurumspor FK (2026/27)": [
+                { number: "1", name: "Göktuğ Bakırbaş" },
+                { number: "4", name: "Orhan Ovacıklı" },
+                { number: "53", name: "Mustafa Yumlu" },
+                { number: "11", name: "Toni Borevković" },
+                { number: "23", name: "Cengizhan Bayrak" },
+                { number: "6", name: "Giovanni Crociata" },
+                { number: "8", name: "Sefa Akgün" },
+                { number: "10", name: "Mikhail Rosheuvel" },
+                { number: "7", name: "Streli Mamba" },
+                { number: "17", name: "Furkan Özhan" },
+                { number: "9", name: "Eren Tozlu" },
+                { number: "13", name: "Rıdvan Oğuzhan Yağcı" },
+                { number: "20", name: "Tonio Teklić" }
+            ],
+            "Gençlerbirliği (2026/27)": [
+                { number: "1", name: "İrfan Can Eğribayat" },
+                { number: "2", name: "Fıratcan Üzüm" },
+                { number: "4", name: "Žarko Tomašević" },
+                { number: "5", name: "Alperen Babacan" },
+                { number: "3", name: "Yasin Güreler" },
+                { number: "8", name: "Peter Etebo" },
+                { number: "6", name: "Mikail Okyar" },
+                { number: "10", name: "Aksel Aktaş" },
+                { number: "7", name: "Amilton" },
+                { number: "11", name: "Metehan Mimaroğlu" },
+                { number: "9", name: "Mustafa Çeçenoğlu" },
+                { number: "25", name: "Erhan Erentürk" },
+                { number: "19", name: "Buğra Çağıran" }
+            ],
+            "Alanyaspor (2026/27)": [
+                { number: "1", name: "Ertuğrul Taşkıran" },
+                { number: "94", name: "Florent Hadergjonaj" },
+                { number: "4", name: "Fidan Aliti" },
+                { number: "3", name: "Nuno Lima" },
+                { number: "88", name: "Yusuf Özdemir" },
+                { number: "6", name: "Richard Candido Coelho" },
+                { number: "8", name: "Efecan Karaca" },
+                { number: "10", name: "Nicolas Janvier" },
+                { number: "17", name: "Emre Demir" },
+                { number: "11", name: "Hwang Ui-jo" },
+                { number: "9", name: "Sergio Córdova" },
+                { number: "99", name: "Yusuf Karagöz" },
+                { number: "21", name: "Buluthan Bulut" }
+            ],
+            "Konyaspor (2026/27)": [
+                { number: "1", name: "Jakub Słowik" },
+                { number: "22", name: "Uğurcan Yazğılı" },
+                { number: "4", name: "Adil Demirbağ" },
+                { number: "15", name: "Josip Ćalušić" },
+                { number: "12", name: "Guilherme Haubert" },
+                { number: "6", name: "Marko Jevtović" },
+                { number: "16", name: "Oğulcan Ülgün" },
+                { number: "10", name: "Pedrinho" },
+                { number: "7", name: "Louka Prip" },
+                { number: "11", name: "Yusuf Erdoğan" },
+                { number: "8", name: "Blaž Kramer" },
+                { number: "13", name: "Deniz Ertaş" },
+                { number: "9", name: "Umut Nayir" }
+            ],
+            "Samsunspor (2026/27)": [
+                { number: "1", name: "Okan Kocuk" },
+                { number: "18", name: "Zeki Yavru" },
+                { number: "37", name: "Ľubomír Šatka" },
+                { number: "4", name: "Rick van Drongelen" },
+                { number: "28", name: "Soner Gönül" },
+                { number: "6", name: "Youssef Aït Bennasser" },
+                { number: "10", name: "Olivier Ntcham" },
+                { number: "21", name: "Carlo Holse" },
+                { number: "11", name: "Emre Kılınç" },
+                { number: "7", name: "Arbnor Muja" },
+                { number: "9", name: "Marius Mouandilmadji" },
+                { number: "64", name: "Halil Yeral" },
+                { number: "22", name: "Landry Dimata" }
+            ],
+            "Gaziantep FK (2026/27)": [
+                { number: "1", name: "Burak Bozan" },
+                { number: "17", name: "Ömürcan Artan" },
+                { number: "4", name: "Arda Kızıldağ" },
+                { number: "27", name: "Ertuğrul Ersoy" },
+                { number: "3", name: "Emre Taşdemir" },
+                { number: "8", name: "Badou Ndiaye" },
+                { number: "44", name: "Alexandru Maxim" },
+                { number: "6", name: "Deian Sorescu" },
+                { number: "11", name: "Christopher Lungoyi" },
+                { number: "7", name: "Kenan Kodro" },
+                { number: "9", name: "Denis Drăguș" },
+                { number: "71", name: "Mustafa Burak" },
+                { number: "10", name: "Kacper Kozłowski" }
+            ],
+            "Eyüpspor (2026/27)": [
+                { number: "1", name: "Berke Özer" },
+                { number: "2", name: "Lucas Calegari" },
+                { number: "4", name: "Luccas Claro" },
+                { number: "5", name: "Robin Yalçın" },
+                { number: "88", name: "Caner Erkin" },
+                { number: "6", name: "Melis Mehmet" },
+                { number: "8", name: "Emre Akbaba" },
+                { number: "10", name: "Samu Sáiz" },
+                { number: "7", name: "Halil Akbunar" },
+                { number: "11", name: "Ahmed Kutucu" },
+                { number: "9", name: "Mame Thiam" },
+                { number: "26", name: "Birkan Tetik" },
+                { number: "99", name: "Gianni Bruno" }
+            ]
+        };
+
+        // role: 'starter' (İlk 11) | 'bench' (Yedek)
+        const players = { A: [], B: [] };
+        let matchEvents = [];
+
+        function getTeamName(team) {
+            return document.getElementById(`name${team}`).childNodes[0].textContent.trim();
+        }
+
+        function setTeamName(team, name) {
+            document.getElementById(`name${team}`).innerHTML = `${name} <i class="fa-solid fa-pen"></i>`;
+        }
+
+        function updateTeamLogosDisplay() {
+            ['A', 'B'].forEach((team) => {
+                const identity = document.getElementById(`identity${team}`);
+                const img = document.getElementById(`logoImg${team}`);
+                const src = teamLogos[team];
+
+                if (src) {
+                    img.src = src;
+                    img.alt = getTeamName(team);
+                    identity.classList.add('has-logo');
+                } else {
+                    img.removeAttribute('src');
+                    identity.classList.remove('has-logo');
+                }
+            });
+        }
+
+        async function changeTeamLogo(team) {
+            if (isViewerMode) return;
+            const teamLabel = getTeamName(team);
+
+            const { value: result } = await Swal.fire({
+                ...swalTheme,
+                title: `${teamLabel} Arması`,
+                showCancelButton: true,
+                showDenyButton: Boolean(teamLogos[team]),
+                confirmButtonText: 'Armayı Kaydet',
+                denyButtonText: 'Armayı Kaldır',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10b981',
+                denyButtonColor: '#f43f5e',
+                cancelButtonColor: '#334155',
+                html: `
+                    <div class="settings-form">
+                        <div class="settings-group">
+                            <label for="quickLogoUrl">Arma Görsel URL</label>
+                            <input id="quickLogoUrl" type="text" class="settings-input" placeholder="https://.../arma.png" value="${teamLogos[team].startsWith('data:') ? '' : teamLogos[team]}">
+                        </div>
+                        <div class="settings-group" style="margin-bottom: 0;">
+                            <label for="quickLogoFile">veya Cihazdan Görsel Seç</label>
+                            <input id="quickLogoFile" type="file" accept="image/*" class="settings-file">
+                        </div>
+                    </div>
+                `,
+                preConfirm: () => {
+                    const urlVal = document.getElementById('quickLogoUrl').value.trim();
+                    const fileInput = document.getElementById('quickLogoFile');
+
+                    return new Promise((resolve) => {
+                        if (fileInput.files && fileInput.files[0]) {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result);
+                            reader.readAsDataURL(fileInput.files[0]);
+                        } else {
+                            resolve(urlVal);
+                        }
+                    });
+                }
+            }).then((res) => {
+                if (res.isDenied) {
+                    return { value: '' };
+                }
+                return res;
+            });
+
+            if (result !== undefined) {
+                teamLogos[team] = result;
+                updateTeamLogosDisplay();
+                syncPublicRoomCloud(true);
+            }
+        }
+
+        function getPeriodName(p) {
+            switch (p) {
+                case 1: return "1. Devre";
+                case 2: return "2. Devre";
+                case 3: return "1. Uzatma Devresi";
+                case 4: return "2. Uzatma Devresi";
+                default: return `${p}. Devre`;
+            }
+        }
+
+        function generateSixDigitCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return code;
+        }
+
+        function updateDurationSummaryDisplay() {
+            document.getElementById('matchDurationInfo').textContent =
+                `Maç: ${totalMatchMinutes} dk • Tek Devre: ${singleHalfMinutes} dk • Arası: ${halfTimeMinutes} dk`;
+        }
+
+        function updateRoomBadge() {
+            const pill = document.getElementById('roomCodePill');
+            const codeText = document.getElementById('roomCodeText');
+            const activeCode = isViewerMode ? joinedRoomCode : (visibilityMode === 'public' ? roomCode : '');
+
+            if (activeCode) {
+                codeText.textContent = `CANLI ODA: ${activeCode}`;
+                pill.style.display = 'inline-flex';
+            } else {
+                pill.style.display = 'none';
+            }
+        }
+
+        function getShareUrl(code) {
+            const base = window.location.href.split('?')[0];
+            return `${base}?room=${encodeURIComponent(code)}&view=1`;
+        }
+
+        function copyShareLink() {
+            const activeCode = isViewerMode ? joinedRoomCode : roomCode;
+            if (!activeCode) return;
+            const link = getShareUrl(activeCode);
+            navigator.clipboard?.writeText(link);
+            Swal.fire({
+                ...swalTheme,
+                title: 'İzleme Linki Kopyalandı!',
+                text: link,
+                icon: 'success',
+                timer: 1600,
+                showConfirmButton: false
+            });
+        }
+
+        function syncPublicRoomCloud(immediate = false) {
+            if (isViewerMode || visibilityMode !== 'public' || !roomCode) return;
+
+            const pushToSupabase = async () => {
+                const payload = {
+                    code: roomCode,
+                    sport_type: 'Futbol',
+                    target_page: 'football.html',
+                    team_a: getTeamName('A'),
+                    team_b: getTeamName('B'),
+                    logo_a: teamLogos.A || '',
+                    logo_b: teamLogos.B || '',
+                    score_a: parseInt(document.getElementById('scoreA').textContent, 10) || 0,
+                    score_b: parseInt(document.getElementById('scoreB').textContent, 10) || 0,
+                    total_seconds: totalSeconds,
+                    is_running: isRunning,
+                    stoppage_minutes: stoppageMinutes,
+                    period_name: getPeriodName(currentPeriod),
+                    single_half_minutes: singleHalfMinutes,
+                    total_match_minutes: totalMatchMinutes,
+                    half_time_minutes: halfTimeMinutes,
+                    events: matchEvents,
+                    updated_at: new Date().toISOString()
+                };
+
+                await db.from('nova_rooms').upsert(payload, { onConflict: 'code' });
+            };
+
+            if (immediate) {
+                clearTimeout(syncTimeout);
+                pushToSupabase();
+            } else {
+                clearTimeout(syncTimeout);
+                syncTimeout = setTimeout(pushToSupabase, 400);
+            }
+        }
+
+        async function deletePublicRoomCloud(codeToDelete) {
+            if (!codeToDelete) return;
+            await db.from('nova_rooms').delete().eq('code', codeToDelete);
+        }
+
+        function applyCloudRoomData(data) {
+            if (!data) return;
+
+            if (data.team_a) setTeamName('A', data.team_a);
+            if (data.team_b) setTeamName('B', data.team_b);
+            teamLogos.A = data.logo_a || '';
+            teamLogos.B = data.logo_b || '';
+
+            document.getElementById('scoreA').textContent = String(data.score_a ?? 0);
+            document.getElementById('scoreB').textContent = String(data.score_b ?? 0);
+
+            totalSeconds = data.total_seconds || 0;
+            stoppageMinutes = data.stoppage_minutes || 0;
+            singleHalfMinutes = data.single_half_minutes ?? 45;
+            totalMatchMinutes = data.total_match_minutes ?? 90;
+            halfTimeMinutes = data.half_time_minutes ?? 15;
+            matchEvents = Array.isArray(data.events) ? data.events : [];
+            isRunning = Boolean(data.is_running);
+
+            if (data.period_name) {
+                document.getElementById('periodDisplay').textContent = data.period_name;
+            }
+
+            updateTeamLogosDisplay();
+            updateDurationSummaryDisplay();
+            renderTimerNumbers();
+            renderTimeline();
+
+            clearInterval(viewerTickInterval);
+            if (isViewerMode && isRunning) {
+                viewerTickInterval = setInterval(() => {
+                    totalSeconds++;
+                    renderTimerNumbers();
+                }, 1000);
+            }
+        }
+
+        async function initViewerMode(code) {
+            const { data, error } = await db
+                .from('nova_rooms')
+                .select('*')
+                .eq('code', code)
+                .maybeSingle();
+
+            if (error || !data) {
+                Swal.fire({
+                    ...swalTheme,
+                    title: 'Oda Bulunamadı veya Kapatıldı',
+                    text: `"${code}" kodlu canlı yayın aktif değil.`,
+                    icon: 'error',
+                    confirmButtonText: 'Ana Sayfaya Dön',
+                    confirmButtonColor: '#38bdf8'
+                }).then(() => {
+                    window.location.href = 'skorbord.html';
+                });
+                return;
+            }
+
+            applyCloudRoomData(data);
+
+            db.channel(`room-${code}`)
+                .on(
+                    'postgres_changes',
+                    {
+                        event: '*',
+                        schema: 'public',
+                        table: 'nova_rooms',
+                        filter: `code=eq.${code}`
+                    },
+                    (payload) => {
+                        if (payload.eventType === 'DELETE') {
+                            clearInterval(viewerTickInterval);
+                            Swal.fire({
+                                ...swalTheme,
+                                title: 'Yayın Sona Erdi',
+                                text: 'Oda sahibi herkese açık yayını kapattı.',
+                                icon: 'info',
+                                confirmButtonColor: '#38bdf8'
+                            }).then(() => {
+                                window.location.href = 'skorbord.html';
+                            });
+                            return;
+                        }
+                        if (payload.new) {
+                            applyCloudRoomData(payload.new);
+                        }
+                    }
+                )
+                .subscribe();
+        }
+
+        function renderTimerNumbers() {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const formattedMin = String(minutes).padStart(2, '0');
+            const formattedSec = String(seconds).padStart(2, '0');
+
+            document.getElementById("timerDisplay").textContent = `${formattedMin}:${formattedSec}`;
+            document.getElementById("stoppageDisplay").textContent = stoppageMinutes > 0 ? ` (+${stoppageMinutes})` : '';
+        }
+
+        function updateTimerDisplay() {
+            renderTimerNumbers();
+
+            if (!isViewerMode) {
+                const firstHalfLimitSec = singleHalfMinutes * 60;
+                const fullMatchLimitSec = totalMatchMinutes * 60;
+
+                if (currentPeriod === 1 && firstHalfLimitSec > 0 && totalSeconds === firstHalfLimitSec) {
+                    pauseTimerAtMilestone(
+                        `1. Devre Bitti (${String(singleHalfMinutes).padStart(2, '0')}:00)`,
+                        `Devre arası süresi: ${halfTimeMinutes} dk. 2. Devreye geçmek için 'Devre Değiştir' butonunu kullanabilirsiniz.`
+                    );
+                } else if (currentPeriod === 2 && fullMatchLimitSec > 0 && totalSeconds === fullMatchLimitSec) {
+                    pauseTimerAtMilestone(
+                        `${totalMatchMinutes} Dakika Tamamlandı!`,
+                        "Maç süresi doldu veya uzatmalara geçebilirsiniz."
+                    );
+                }
+
+                if (totalSeconds % 5 === 0) {
+                    syncPublicRoomCloud(false);
+                }
+            }
+        }
+
+        function pauseTimerAtMilestone(title, text) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            document.getElementById("startBtn").innerHTML = '<i class="fa-solid fa-play"></i> Başlat';
+            syncPublicRoomCloud(true);
+
+            Swal.fire({
+                ...swalTheme,
+                title,
+                text,
+                icon: 'info',
+                confirmButtonColor: '#38bdf8'
+            });
+        }
+
+        async function openSettingsModal() {
+            if (isViewerMode) return;
+            const previousRoomCode = roomCode;
+            const teamAName = getTeamName('A');
+            const teamBName = getTeamName('B');
+
+            const { value: result } = await Swal.fire({
+                ...swalTheme,
+                title: 'Skorbord Ayarları',
+                width: 540,
+                showCancelButton: true,
+                confirmButtonText: 'Kaydet',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#334155',
+                html: `
+                    <div class="settings-form">
+                        <div class="settings-grid-3">
+                            <div class="settings-group">
+                                <label for="swalSingleHalf">Tek Devre (dk)</label>
+                                <input id="swalSingleHalf" type="number" min="1" max="120" class="settings-input" value="${singleHalfMinutes}">
+                            </div>
+                            <div class="settings-group">
+                                <label for="swalTotalMatch">Maç Süresi (dk)</label>
+                                <input id="swalTotalMatch" type="number" min="1" max="240" class="settings-input" value="${totalMatchMinutes}">
+                            </div>
+                            <div class="settings-group">
+                                <label for="swalHalfTime">Devre Arası (dk)</label>
+                                <input id="swalHalfTime" type="number" min="0" max="60" class="settings-input" value="${halfTimeMinutes}">
+                            </div>
+                        </div>
+
+                        <div class="settings-grid-2">
+                            <div class="settings-group">
+                                <label for="swalLogoUrlA">${teamAName} Arması</label>
+                                <input id="swalLogoUrlA" type="text" class="settings-input" placeholder="Arma URL..." value="${teamLogos.A.startsWith('data:') ? '' : teamLogos.A}">
+                                <input id="swalLogoFileA" type="file" accept="image/*" class="settings-file">
+                                ${teamLogos.A ? '<button type="button" id="clearLogoBtnA" class="settings-clear-logo">Armayı Kaldır</button>' : ''}
+                            </div>
+                            <div class="settings-group">
+                                <label for="swalLogoUrlB">${teamBName} Arması</label>
+                                <input id="swalLogoUrlB" type="text" class="settings-input" placeholder="Arma URL..." value="${teamLogos.B.startsWith('data:') ? '' : teamLogos.B}">
+                                <input id="swalLogoFileB" type="file" accept="image/*" class="settings-file">
+                                ${teamLogos.B ? '<button type="button" id="clearLogoBtnB" class="settings-clear-logo">Armayı Kaldır</button>' : ''}
+                            </div>
+                        </div>
+
+                        <div class="settings-group">
+                            <label for="swalVisibility">Bulut Erişim Türü</label>
+                            <select id="swalVisibility" class="settings-select">
+                                <option value="private" ${visibilityMode === 'private' ? 'selected' : ''}>Özel (Yalnızca Bu Cihaz)</option>
+                                <option value="public" ${visibilityMode === 'public' ? 'selected' : ''}>Herkese Açık (Canlı Bulut Odası)</option>
+                            </select>
+                            <div id="swalCodePreview" class="settings-code-box" style="display: ${visibilityMode === 'public' ? 'block' : 'none'};">
+                                KOD: <span id="swalCodeValue">${roomCode || 'BEKLENİYOR'}</span>
+                            </div>
+                            <button type="button" id="swalCopyLinkBtn" class="settings-copy-btn" style="display: ${visibilityMode === 'public' ? 'inline-flex' : 'none'};">
+                                <i class="fa-solid fa-link"></i> Canlı İzleme Linkini Kopyala
+                            </button>
+                        </div>
+
+                        <div class="settings-group" style="margin-bottom: 0;">
+                            <label>Maç Verisi</label>
+                            <button type="button" id="swalDownloadJsonBtn" class="settings-json-btn">
+                                <i class="fa-solid fa-file-code"></i> JSON Olarak İndir
+                            </button>
+                        </div>
+                    </div>
+                `,
+                didOpen: () => {
+                    const singleInput = document.getElementById('swalSingleHalf');
+                    const totalInput = document.getElementById('swalTotalMatch');
+                    const visSelect = document.getElementById('swalVisibility');
+                    const codeBox = document.getElementById('swalCodePreview');
+                    const codeVal = document.getElementById('swalCodeValue');
+                    const copyBtn = document.getElementById('swalCopyLinkBtn');
+                    const jsonBtn = document.getElementById('swalDownloadJsonBtn');
+
+                    singleInput.addEventListener('input', () => {
+                        const val = parseInt(singleInput.value, 10);
+                        if (!Number.isNaN(val) && val > 0) {
+                            totalInput.value = val * 2;
+                        }
+                    });
+
+                    const clearA = document.getElementById('clearLogoBtnA');
+                    if (clearA) {
+                        clearA.addEventListener('click', () => {
+                            teamLogos.A = '';
+                            document.getElementById('swalLogoUrlA').value = '';
+                            clearA.textContent = 'Kaldırıldı ✓';
+                        });
+                    }
+
+                    const clearB = document.getElementById('clearLogoBtnB');
+                    if (clearB) {
+                        clearB.addEventListener('click', () => {
+                            teamLogos.B = '';
+                            document.getElementById('swalLogoUrlB').value = '';
+                            clearB.textContent = 'Kaldırıldı ✓';
+                        });
+                    }
+
+                    visSelect.addEventListener('change', () => {
+                        if (visSelect.value === 'public') {
+                            if (!codeVal.textContent || codeVal.textContent === 'BEKLENİYOR') {
+                                codeVal.textContent = roomCode || generateSixDigitCode();
+                            }
+                            codeBox.style.display = 'block';
+                            copyBtn.style.display = 'inline-flex';
+                        } else {
+                            codeBox.style.display = 'none';
+                            copyBtn.style.display = 'none';
+                        }
+                    });
+
+                    copyBtn.addEventListener('click', () => {
+                        const c = codeVal.textContent.trim();
+                        if (c && c !== 'BEKLENİYOR') {
+                            navigator.clipboard?.writeText(getShareUrl(c));
+                            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Link Kopyalandı!';
+                        }
+                    });
+
+                    jsonBtn.addEventListener('click', () => {
+                        exportMatchJson();
+                    });
+                },
+                preConfirm: () => {
+                    const parsedSingle = parseInt(document.getElementById('swalSingleHalf').value, 10);
+                    const parsedTotal = parseInt(document.getElementById('swalTotalMatch').value, 10);
+                    const parsedHalf = parseInt(document.getElementById('swalHalfTime').value, 10);
+                    const vis = document.getElementById('swalVisibility').value;
+                    const codeVal = document.getElementById('swalCodeValue').textContent.trim();
+
+                    const readLogoInput = (urlId, fileId, currentVal) => {
+                        return new Promise((resolve) => {
+                            const urlText = document.getElementById(urlId).value.trim();
+                            const fileInput = document.getElementById(fileId);
+                            if (fileInput.files && fileInput.files[0]) {
+                                const reader = new FileReader();
+                                reader.onload = () => resolve(reader.result);
+                                reader.readAsDataURL(fileInput.files[0]);
+                            } else if (urlText) {
+                                resolve(urlText);
+                            } else {
+                                resolve(currentVal);
+                            }
+                        });
+                    };
+
+                    return Promise.all([
+                        readLogoInput('swalLogoUrlA', 'swalLogoFileA', teamLogos.A),
+                        readLogoInput('swalLogoUrlB', 'swalLogoFileB', teamLogos.B)
+                    ]).then(([logoA, logoB]) => {
+                        const safeSingle = Number.isNaN(parsedSingle) || parsedSingle < 1 ? 45 : parsedSingle;
+                        const safeTotal = Number.isNaN(parsedTotal) || parsedTotal < 1 ? safeSingle * 2 : parsedTotal;
+                        const safeHalf = Number.isNaN(parsedHalf) || parsedHalf < 0 ? 15 : parsedHalf;
+
+                        return {
+                            singleHalfMinutes: safeSingle,
+                            totalMatchMinutes: safeTotal,
+                            halfTimeMinutes: safeHalf,
+                            logoA,
+                            logoB,
+                            visibilityMode: vis,
+                            roomCode: vis === 'public' ? (codeVal && codeVal !== 'BEKLENİYOR' ? codeVal : (roomCode || generateSixDigitCode())) : ''
+                        };
+                    });
+                }
+            });
+
+            if (result) {
+                singleHalfMinutes = result.singleHalfMinutes;
+                totalMatchMinutes = result.totalMatchMinutes;
+                halfTimeMinutes = result.halfTimeMinutes;
+                teamLogos.A = result.logoA;
+                teamLogos.B = result.logoB;
+                visibilityMode = result.visibilityMode;
+                roomCode = result.roomCode;
+
+                if (visibilityMode === 'private' && previousRoomCode) {
+                    await deletePublicRoomCloud(previousRoomCode);
+                }
+
+                updateDurationSummaryDisplay();
+                updateTeamLogosDisplay();
+                updateRoomBadge();
+                syncPublicRoomCloud(true);
+
+                Swal.fire({
+                    ...swalTheme,
+                    title: 'Ayarlar Kaydedildi',
+                    text: visibilityMode === 'public'
+                        ? `Bulut yayını aktif! Oda Kodunuz: ${roomCode}`
+                        : `Maç: ${totalMatchMinutes} dk | Tek Devre: ${singleHalfMinutes} dk | Devre Arası: ${halfTimeMinutes} dk`,
+                    icon: 'success',
+                    timer: 1800,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        async function addStoppageTime() {
+            const { value: mins } = await Swal.fire({
+                ...swalTheme,
+                title: 'Duraklama Dakikası Ekle (+DK)',
+                input: 'number',
+                inputLabel: 'Uzatma süresini dakika olarak giriniz:',
+                inputValue: stoppageMinutes || 3,
+                showCancelButton: true,
+                confirmButtonText: 'Kaydet',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#334155'
+            });
+
+            if (mins !== undefined) {
+                stoppageMinutes = parseInt(mins, 10) || 0;
+                renderTimerNumbers();
+                if (stoppageMinutes > 0) {
+                    matchEvents.unshift({
+                        time: getCurrentTimeString(),
+                        text: `⏱️ Maçın sonuna +${stoppageMinutes} dakika duraklama süresi eklendi.`,
+                        rawText: `Maçın sonuna +${stoppageMinutes} dakika eklendi.`
+                    });
+                    renderTimeline();
+                }
+                syncPublicRoomCloud(true);
+            }
+        }
+
+        async function setPeriod() {
+            const h2StartMin = String(singleHalfMinutes).padStart(2, '0');
+            const et1StartMin = String(totalMatchMinutes).padStart(2, '0');
+            const et2StartMin = String(totalMatchMinutes + 15).padStart(2, '0');
+
+            const { value: period } = await Swal.fire({
+                ...swalTheme,
+                title: 'Devre / Periyot Seçin',
+                input: 'select',
+                inputOptions: {
+                    '1': '1. Devre (00:00)',
+                    '2': `2. Devre (${h2StartMin}:00 — Devre Arası: ${halfTimeMinutes} dk)`,
+                    '3': `1. Uzatma Devresi (${et1StartMin}:00)`,
+                    '4': `2. Uzatma Devresi (${et2StartMin}:00)`
+                },
+                inputValue: currentPeriod,
+                showCancelButton: true,
+                confirmButtonText: 'Devreye Geç',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#38bdf8',
+                cancelButtonColor: '#334155'
+            });
+
+            if (period) {
+                currentPeriod = parseInt(period, 10);
+                stoppageMinutes = 0;
+
+                if (currentPeriod === 1) totalSeconds = 0;
+                else if (currentPeriod === 2) totalSeconds = singleHalfMinutes * 60;
+                else if (currentPeriod === 3) totalSeconds = totalMatchMinutes * 60;
+                else if (currentPeriod === 4) totalSeconds = (totalMatchMinutes + 15) * 60;
+
+                document.getElementById("periodDisplay").textContent = getPeriodName(currentPeriod);
+                renderTimerNumbers();
+
+                matchEvents.unshift({
+                    time: getCurrentTimeString(),
+                    text: `🚩 --- ${getPeriodName(currentPeriod)} Başladı ---`,
+                    rawText: `--- ${getPeriodName(currentPeriod)} Başladı ---`
+                });
+                renderTimeline();
+                syncPublicRoomCloud(true);
+            }
+        }
+
+        function toggleTimer() {
+            const startBtn = document.getElementById("startBtn");
+
+            if (!isRunning) {
+                isRunning = true;
+                startBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Duraklat';
+                syncPublicRoomCloud(true);
+                timerInterval = setInterval(() => {
+                    totalSeconds++;
+                    updateTimerDisplay();
+                }, 1000);
+            } else {
+                isRunning = false;
+                startBtn.innerHTML = '<i class="fa-solid fa-play"></i> Devam Et';
+                clearInterval(timerInterval);
+                syncPublicRoomCloud(true);
+            }
+        }
+
+        async function selectRealTeam(team) {
+            const teamOptions = {};
+            Object.keys(superLigDatabase).forEach(tName => {
+                teamOptions[tName] = tName;
+            });
+
+            const { value: selectedTeam } = await Swal.fire({
+                ...swalTheme,
+                title: '2026/27 Süper Lig Takımı Seçin',
+                input: 'select',
+                inputOptions: teamOptions,
+                inputPlaceholder: 'Takım seçiniz...',
+                showCancelButton: true,
+                confirmButtonText: 'İlk 11 & Yedekleri Yükle',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#fbbf24',
+                cancelButtonColor: '#334155'
+            });
+
+            if (selectedTeam) {
+                const cleanTeamName = selectedTeam.replace(' (2026/27)', '');
+                setTeamName(team, cleanTeamName);
+
+                players[team] = superLigDatabase[selectedTeam].map((p, idx) => ({
+                    id: Date.now() + Math.random() + idx,
+                    number: p.number,
+                    name: p.name,
+                    role: idx < 11 ? 'starter' : 'bench',
+                    subbedInTime: '',
+                    subbedOutTime: '',
+                    events: []
+                }));
+
+                renderPlayers(team);
+                syncPublicRoomCloud(true);
+
+                const startersCount = players[team].filter(p => p.role === 'starter').length;
+                const benchCount = players[team].filter(p => p.role === 'bench').length;
+
+                Swal.fire({
+                    ...swalTheme,
+                    title: '2026/27 Kadrosu Yüklendi!',
+                    text: `${cleanTeamName}: ${startersCount} İlk 11 + ${benchCount} Yedek sahaya aktarıldı.`,
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        function getCurrentTimeString() {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const formattedMin = String(minutes).padStart(2, '0');
+            const formattedSec = String(seconds).padStart(2, '0');
+            return `${formattedMin}:${formattedSec}`;
+        }
+
+        function getCurrentMinuteLabel() {
+            const min = Math.floor(totalSeconds / 60) + 1;
+            return `${min}'`;
+        }
+
+        function changeScore(team, amount) {
+            const scoreElement = document.getElementById(`score${team}`);
+            let score = parseInt(scoreElement.textContent, 10);
+            score += amount;
+            if (score < 0) score = 0;
+            scoreElement.textContent = score;
+            syncPublicRoomCloud(true);
+        }
+
+        async function addPlayer(team) {
+            const currentStarterCount = players[team].filter(p => p.role === 'starter').length;
+            const defaultRole = currentStarterCount < 11 ? 'starter' : 'bench';
+
+            const { value: formValues } = await Swal.fire({
+                ...swalTheme,
+                title: 'Yeni Oyuncu Ekle',
+                html: `
+                    <div class="settings-form">
+                        <div class="settings-group">
+                            <label for="swal-input1">Forma Numarası</label>
+                            <input id="swal-input1" class="settings-input" placeholder="Ör: 10">
+                        </div>
+                        <div class="settings-group">
+                            <label for="swal-input2">Oyuncu Adı Soyadı</label>
+                            <input id="swal-input2" class="settings-input" placeholder="Ör: Arda Güler">
+                        </div>
+                        <div class="settings-group" style="margin-bottom: 0;">
+                            <label for="swal-input3">Kadro Konumu</label>
+                            <select id="swal-input3" class="settings-select">
+                                <option value="starter" ${defaultRole === 'starter' ? 'selected' : ''}>İlk 11 (Sahada)</option>
+                                <option value="bench" ${defaultRole === 'bench' ? 'selected' : ''}>Yedek Kulübesi</option>
+                            </select>
+                        </div>
+                    </div>
+                `,
+                focusConfirm: false,
+                showCancelButton: true,
+                confirmButtonText: 'Ekle',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#334155',
+                preConfirm: () => {
+                    const number = document.getElementById('swal-input1').value.trim();
+                    const name = document.getElementById('swal-input2').value.trim();
+                    const role = document.getElementById('swal-input3').value;
+                    if (!number || !name) {
+                        Swal.showValidationMessage('Lütfen forma numarası ve isim giriniz!');
+                        return false;
+                    }
+                    if (role === 'starter' && players[team].filter(p => p.role === 'starter').length >= 11) {
+                        Swal.showValidationMessage('İlk 11 zaten 11 kişiye ulaştı! Yedek olarak ekleyebilir veya önce oyuncu değişikliği yapabilirsiniz.');
+                        return false;
+                    }
+                    return { number, name, role };
+                }
+            });
+
+            if (formValues) {
+                players[team].push({
+                    id: Date.now(),
+                    number: formValues.number,
+                    name: formValues.name,
+                    role: formValues.role,
+                    subbedInTime: '',
+                    subbedOutTime: '',
+                    events: []
+                });
+                renderPlayers(team);
+            }
+        }
+
+        function createPlayerListItem(team, player) {
+            const li = document.createElement('li');
+            li.className = 'player-item' + (player.subbedOutTime ? ' subbed-out' : '');
+
+            const goals = player.events.filter(e => e.type === 'gol').length;
+            const assists = player.events.filter(e => e.type === 'asist').length;
+            const yellowCards = player.events.filter(e => e.type === 'sari').length;
+            const redCards = player.events.filter(e => e.type === 'kirmizi').length;
+
+            let statsHtml = '';
+            if (player.subbedInTime) statsHtml += `<span class="sub-tag-in">⬆️${player.subbedInTime}</span>`;
+            if (player.subbedOutTime) statsHtml += `<span class="sub-tag-out">⬇️${player.subbedOutTime}</span>`;
+            if (goals > 0) statsHtml += `⚽ ${goals} `;
+            if (assists > 0) statsHtml += `🅰️ ${assists} `;
+            if (yellowCards > 0) statsHtml += `🟨 ${yellowCards} `;
+            if (redCards > 0) statsHtml += `🟥 `;
+
+            li.innerHTML = `
+                <span><strong>#${player.number}</strong> ${player.name}</span>
+                <span class="player-stats">${statsHtml}</span>
+            `;
+
+            li.onclick = () => openPlayerMenu(team, player);
+            return li;
+        }
+
+        function renderPlayers(team) {
+            const starterListEl = document.getElementById(`starterList${team}`);
+            const benchListEl = document.getElementById(`benchList${team}`);
+            const starterCountEl = document.getElementById(`starterCount${team}`);
+            const benchCountEl = document.getElementById(`benchCount${team}`);
+
+            starterListEl.innerHTML = '';
+            benchListEl.innerHTML = '';
+
+            const starters = players[team].filter(p => p.role === 'starter');
+            const bench = players[team].filter(p => p.role === 'bench');
+
+            starterCountEl.textContent = `${starters.length}/11`;
+            benchCountEl.textContent = `${bench.length}`;
+
+            if (starters.length === 0) {
+                starterListEl.innerHTML = '<li class="player-empty-note">Henüz İlk 11 oyuncusu eklenmedi.</li>';
+            } else {
+                starters.forEach(p => starterListEl.appendChild(createPlayerListItem(team, p)));
+            }
+
+            if (bench.length === 0) {
+                benchListEl.innerHTML = '<li class="player-empty-note">Yedek oyuncu yok.</li>';
+            } else {
+                bench.forEach(p => benchListEl.appendChild(createPlayerListItem(team, p)));
+            }
+        }
+
+        function logEvent(team, player, eventType, icon, textLabel) {
+            const timeStr = getCurrentTimeString();
+            const teamName = getTeamName(team);
+
+            player.events.push({
+                type: eventType,
+                time: timeStr
+            });
+
+            matchEvents.unshift({
+                time: timeStr,
+                text: `${icon} [${timeStr}] ${player.name} (#${player.number}) - ${textLabel} (${teamName})`,
+                rawText: `[${timeStr}] ${player.name} (#${player.number}) - ${textLabel} (${teamName})`
+            });
+
+            renderPlayers(team);
+            renderTimeline();
+            syncPublicRoomCloud(true);
+        }
+
+        function renderTimeline() {
+            const timelineList = document.getElementById("matchTimeline");
+            if (matchEvents.length === 0) {
+                timelineList.innerHTML = '<li class="timeline-item">Henüz bir olay gerçekleşmedi.</li>';
+                return;
+            }
+
+            timelineList.innerHTML = matchEvents.map(e => `
+                <li class="timeline-item">${e.text}</li>
+            `).join('');
+        }
+
+        async function makeSubstitution(team, outgoingPlayer) {
+            if (outgoingPlayer.events.some(e => e.type === 'kirmizi')) {
+                Swal.fire({
+                    ...swalTheme,
+                    title: 'Değişiklik Yapılamaz',
+                    text: `${outgoingPlayer.name} kırmızı kart gördüğü için yerine oyuncu alınamaz.`,
+                    icon: 'error',
+                    confirmButtonColor: '#38bdf8'
+                });
+                return;
+            }
+
+            const availableBench = players[team].filter(p => p.role === 'bench' && !p.subbedOutTime);
+
+            if (availableBench.length === 0) {
+                Swal.fire({
+                    ...swalTheme,
+                    title: 'Uygun Yedek Yok',
+                    text: 'Kulübede oyuna girebilecek yedek oyuncu bulunmuyor.',
+                    icon: 'info',
+                    confirmButtonColor: '#38bdf8'
+                });
+                return;
+            }
+
+            const benchOptions = {};
+            availableBench.forEach(p => {
+                benchOptions[p.id] = `#${p.number} ${p.name}`;
+            });
+
+            const { value: incomingId } = await Swal.fire({
+                ...swalTheme,
+                title: `🔄 Oyuncu Değişikliği (${getTeamName(team)})`,
+                text: `Oyundan Çıkan: #${outgoingPlayer.number} ${outgoingPlayer.name}`,
+                input: 'select',
+                inputOptions: benchOptions,
+                inputPlaceholder: 'Oyuna girecek yedeği seçin...',
+                showCancelButton: true,
+                confirmButtonText: 'Değişikliği Onayla',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#10b981',
+                cancelButtonColor: '#334155'
+            });
+
+            if (incomingId) {
+                const incomingPlayer = availableBench.find(p => String(p.id) === String(incomingId));
+                if (!incomingPlayer) return;
+
+                const timeStr = getCurrentTimeString();
+                const minuteMark = getCurrentMinuteLabel();
+                const teamName = getTeamName(team);
+
+                outgoingPlayer.role = 'bench';
+                outgoingPlayer.subbedOutTime = minuteMark;
+
+                incomingPlayer.role = 'starter';
+                incomingPlayer.subbedInTime = minuteMark;
+
+                matchEvents.unshift({
+                    time: timeStr,
+                    text: `🔄 [${timeStr}] Oyuncu Değişikliği (${teamName}): ⬆️ #${incomingPlayer.number} ${incomingPlayer.name} ⇄ ⬇️ #${outgoingPlayer.number} ${outgoingPlayer.name}`,
+                    rawText: `[${timeStr}] Oyuncu Değişikliği (${teamName}): Giren #${incomingPlayer.number} ${incomingPlayer.name}, Çıkan #${outgoingPlayer.number} ${outgoingPlayer.name}`
+                });
+
+                renderPlayers(team);
+                renderTimeline();
+                syncPublicRoomCloud(true);
+
+                Swal.fire({
+                    ...swalTheme,
+                    title: 'Değişiklik Yapıldı!',
+                    text: `⬆️ ${incomingPlayer.name} oyunda • ⬇️ ${outgoingPlayer.name} kenarda`,
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+        }
+
+        function promoteBenchToStarter(team, player) {
+            const currentStarterCount = players[team].filter(p => p.role === 'starter').length;
+            if (currentStarterCount >= 11) {
+                Swal.fire({
+                    ...swalTheme,
+                    title: 'İlk 11 Dolu (11/11)',
+                    text: 'Sahada zaten 11 oyuncu var. Oyuna almak için sahadaki bir oyuncuya tıklayıp "Oyuncu Değiştir" seçin.',
+                    icon: 'warning',
+                    confirmButtonColor: '#38bdf8'
+                });
+                return;
+            }
+
+            player.role = 'starter';
+            renderPlayers(team);
+        }
+
+        function openPlayerMenu(team, player) {
+            const currentTime = getCurrentTimeString();
+
+            if (player.role === 'bench') {
+                Swal.fire({
+                    ...swalTheme,
+                    title: `#${player.number} ${player.name} (Yedek)`,
+                    text: `Süre: ${currentTime} - Yedek oyuncu için işlem seçin:`,
+                    showCancelButton: true,
+                    showDenyButton: true,
+                    confirmButtonText: '👕 İlk 11\'e Al',
+                    denyButtonText: '🟨/🟥 Kart İşlemi',
+                    cancelButtonText: 'İptal',
+                    confirmButtonColor: '#10b981',
+                    denyButtonColor: '#fbbf24',
+                    cancelButtonColor: '#334155'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        promoteBenchToStarter(team, player);
+                    } else if (result.isDenied) {
+                        openCardMenu(team, player);
+                    }
+                });
+                return;
+            }
+
+            Swal.fire({
+                ...swalTheme,
+                title: `#${player.number} ${player.name} (İlk 11)`,
+                html: `
+                    <div style="font-size: 0.9rem; color: #cbd5e1; margin-bottom: 14px;">Süre: <strong>${currentTime}</strong> — Yapılacak işlemi seçin:</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button type="button" id="actGoalBtn" style="padding: 10px; border-radius: 10px; background: #10b981; color: #04130d; font-weight: 800;">⚽ Gol Ekle</button>
+                        <button type="button" id="actAssistBtn" style="padding: 10px; border-radius: 10px; background: #38bdf8; color: #04130d; font-weight: 800;">🅰️ Asist Ekle</button>
+                        <button type="button" id="actSubBtn" style="padding: 10px; border-radius: 10px; background: #a855f7; color: #ffffff; font-weight: 700;">🔄 Oyuncu Değiştir</button>
+                        <button type="button" id="actCardBtn" style="padding: 10px; border-radius: 10px; background: #fbbf24; color: #111827; font-weight: 700;">🟨/🟥 Kart İşlemi</button>
+                    </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Kapat',
+                cancelButtonColor: '#334155',
+                didOpen: () => {
+                    document.getElementById('actGoalBtn').onclick = () => {
+                        Swal.close();
+                        logEvent(team, player, 'gol', '⚽', 'GOL!');
+                        changeScore(team, 1);
+                    };
+                    document.getElementById('actAssistBtn').onclick = () => {
+                        Swal.close();
+                        logEvent(team, player, 'asist', '🅰️', 'Asist');
+                    };
+                    document.getElementById('actSubBtn').onclick = () => {
+                        Swal.close();
+                        makeSubstitution(team, player);
+                    };
+                    document.getElementById('actCardBtn').onclick = () => {
+                        Swal.close();
+                        openCardMenu(team, player);
+                    };
+                }
+            });
+        }
+
+        function openCardMenu(team, player) {
+            Swal.fire({
+                ...swalTheme,
+                title: 'Kart Türü Seçin',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: '🟨 Sarı Kart',
+                denyButtonText: '🟥 Kırmızı Kart',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#fbbf24',
+                denyButtonColor: '#f43f5e',
+                cancelButtonColor: '#334155'
+            }).then((cardResult) => {
+                if (cardResult.isConfirmed) {
+                    logEvent(team, player, 'sari', '🟨', 'Sarı Kart');
+                } else if (cardResult.isDenied) {
+                    logEvent(team, player, 'kirmizi', '🟥', 'Kırmızı Kart');
+                }
+            });
+        }
+
+        function exportMatchJson() {
+            const teamA = getTeamName('A');
+            const teamB = getTeamName('B');
+            const scoreA = document.getElementById("scoreA").textContent;
+            const scoreB = document.getElementById("scoreB").textContent;
+            const matchDuration = getCurrentTimeString();
+
+            const matchData = {
+                sport: 'Futbol',
+                visibilityMode,
+                roomCode: visibilityMode === 'public' ? roomCode : null,
+                period: getPeriodName(currentPeriod),
+                singleHalfMinutes,
+                totalMatchMinutes,
+                halfTimeMinutes,
+                matchDuration,
+                stoppageMinutes,
+                teams: {
+                    teamA: {
+                        name: teamA,
+                        logo: teamLogos.A || null,
+                        score: scoreA,
+                        starters: players.A.filter(p => p.role === 'starter'),
+                        bench: players.A.filter(p => p.role === 'bench')
+                    },
+                    teamB: {
+                        name: teamB,
+                        logo: teamLogos.B || null,
+                        score: scoreB,
+                        starters: players.B.filter(p => p.role === 'starter'),
+                        bench: players.B.filter(p => p.role === 'bench')
+                    }
+                },
+                events: matchEvents
+            };
+
+            const blob = new Blob([JSON.stringify(matchData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `NovaScore_${teamA}_vs_${teamB}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function confirmResetScores() {
+            Swal.fire({
+                ...swalTheme,
+                title: 'Tüm Veriler Sıfırlansın mı?',
+                text: "Skorlar, oyuncular ve olay geçmişi sıfırlanacaktır.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#f43f5e',
+                cancelButtonColor: '#38bdf8',
+                confirmButtonText: 'Evet, Sıfırla',
+                cancelButtonText: 'İptal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    totalSeconds = 0;
+                    stoppageMinutes = 0;
+                    currentPeriod = 1;
+
+                    document.getElementById("scoreA").textContent = "0";
+                    document.getElementById("scoreB").textContent = "0";
+                    players.A = [];
+                    players.B = [];
+                    matchEvents = [];
+
+                    document.getElementById("periodDisplay").textContent = "1. Devre";
+                    document.getElementById("startBtn").innerHTML = '<i class="fa-solid fa-play"></i> Başlat';
+                    renderTimerNumbers();
+
+                    renderPlayers('A');
+                    renderPlayers('B');
+                    renderTimeline();
+                    syncPublicRoomCloud(true);
+
+                    Swal.fire({
+                        ...swalTheme,
+                        title: 'Sıfırlandı!',
+                        icon: 'success',
+                        timer: 1200,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+
+        async function changeTeamName(team) {
+            if (isViewerMode) return;
+            const currentName = getTeamName(team);
+
+            const { value: newName } = await Swal.fire({
+                ...swalTheme,
+                title: 'Takım İsmini Değiştir',
+                input: 'text',
+                inputValue: currentName,
+                showCancelButton: true,
+                confirmButtonText: 'Kaydet',
+                cancelButtonText: 'İptal',
+                confirmButtonColor: '#38bdf8',
+                cancelButtonColor: '#334155'
+            });
+
+            if (newName) {
+                setTeamName(team, newName);
+                syncPublicRoomCloud(true);
+            }
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement &&
+                !document.webkitFullscreenElement &&
+                !document.msFullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    document.documentElement.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener("fullscreenchange", updateFullscreenButton);
+        document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
+        document.addEventListener("msfullscreenchange", updateFullscreenButton);
+
+        function updateFullscreenButton() {
+            const icon = document.getElementById("fullscreenIcon");
+            const text = document.getElementById("fullscreenText");
+
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                if (icon) icon.className = "fa-solid fa-expand";
+                if (text) text.textContent = "Tam Ekran";
+            } else {
+                if (icon) icon.className = "fa-solid fa-compress";
+                if (text) text.textContent = "Tam Ekrandan Çık";
+            }
+        }
+
+        if (isViewerMode) {
+            document.body.classList.add('viewer-mode');
+            updateRoomBadge();
+            initViewerMode(joinedRoomCode);
+        } else {
+            updateDurationSummaryDisplay();
+            updateTeamLogosDisplay();
+            updateRoomBadge();
+            renderPlayers('A');
+            renderPlayers('B');
+        }
+    </script>
+</body>
+</html>

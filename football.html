@@ -32,14 +32,19 @@
         </div>
     </div>
 
-    <!-- Canlı VAR Yayın Grafiği -->
+    <!-- Canlı Yayın & VAR & Gol Animasyon Bildirim Paneli (Hem Yönetici Hem İzleyici) -->
     <div id="varBroadcastOverlay" class="var-broadcast-overlay" aria-live="assertive">
         <div class="var-top-strip">
-            <span class="var-tv-badge"><span class="var-pulse-dot"></span> VAR • VİDEO YARDIMCI HAKEM</span>
+            <span class="var-tv-badge" id="broadcastBadgeText">CANLI YAYIN</span>
             <span id="varMinuteBadge" style="font-size: 13px; font-weight: 700; color: #94a3b8;">00:00</span>
         </div>
-        <div class="var-title-text" id="varOverlayTitle">VAR İncelemesi</div>
-        <div class="var-sub-text" id="varOverlaySubtitle">Pozisyon inceleniyor...</div>
+        <div class="broadcast-body-row">
+            <div id="broadcastVisualStage" class="broadcast-visual-stage"></div>
+            <div class="broadcast-texts">
+                <div class="var-title-text" id="varOverlayTitle">Maç Bildirimi</div>
+                <div class="var-sub-text" id="varOverlaySubtitle">Detaylar...</div>
+            </div>
+        </div>
     </div>
 
     <div class="container">
@@ -64,6 +69,11 @@
                     <div class="period-badge" id="periodDisplay">1. Devre</div>
                     <div class="halftime-info" id="matchDurationInfo">Maç: 90 dk • Tek Devre: 45 dk • Arası: 15 dk</div>
                 </div>
+
+                <div id="leagueBrandBanner" class="league-brand-banner" style="display: none;">
+    <img id="leagueLogoImg" src="" alt="Lig Arması" style="display: none;">
+    <span id="leagueNameDisplay"></span>
+</div>
                 <div class="time-container">
                     <span class="clock-icon">⏱️</span>
                     <span id="timerDisplay">00:00</span>
@@ -73,6 +83,9 @@
 
             <div class="controls">
                 <button type="button" class="btn-start" id="startBtn" onclick="toggleTimer()">▶️ Başlat</button>
+                <button class="btn" onclick="finishMatchAndShowMVP()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; font-weight: 800;">
+                    🏆 Maçı Bitir & MVP
+                </button>
                 <button type="button" class="btn-var" onclick="openVarPanel()">📺 VAR İnceleme</button>
                 <button type="button" class="btn-whistle" onclick="blowRefereeWhistle()">📣 Faul Düdüğü</button>
                 <button type="button" class="btn-stoppage" onclick="addStoppageTime()">➕ Duraklatma Ekle</button>
@@ -93,10 +106,6 @@
                     </div>
 
                     <div class="score" id="scoreA">0</div>
-                    <div class="score-actions">
-                        <button type="button" class="score-btn" onclick="changeScore('A', 1, true)" aria-label="Takım A skor artır">+</button>
-                        <button type="button" class="score-btn" onclick="changeScore('A', -1, false)" aria-label="Takım A skor azalt">-</button>
-                    </div>
 
                     <div class="player-section">
                         <button type="button" class="btn-select-team" onclick="selectRealTeam('A')">🛡️ 2026/27 Takımı Yükle</button>
@@ -124,10 +133,6 @@
                     </div>
 
                     <div class="score" id="scoreB">0</div>
-                    <div class="score-actions">
-                        <button type="button" class="score-btn" onclick="changeScore('B', 1, true)" aria-label="Takım B skor artır">+</button>
-                        <button type="button" class="score-btn" onclick="changeScore('B', -1, false)" aria-label="Takım B skor azalt">-</button>
-                    </div>
 
                     <div class="player-section">
                         <button type="button" class="btn-select-team" onclick="selectRealTeam('B')">🛡️ 2026/27 Takımı Yükle</button>

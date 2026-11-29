@@ -344,34 +344,21 @@ button {
 }
 
 .score {
-    font-size: 72px;
+    font-size: 76px;
     font-weight: 800;
-    margin: 12px 0;
+    margin: 12px 0 6px;
     color: #f8fafc;
     line-height: 1.05;
 }
 
-.score-actions {
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    margin-bottom: 4px;
-}
-
-.score-btn {
-    width: 48px;
-    height: 40px;
-    font-size: 20px;
-    font-weight: 800;
-    border-radius: 10px;
-    background: #172033;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #f8fafc;
+.score.score-flash {
+    color: #4ade80;
+    text-shadow: 0 0 24px rgba(74, 222, 128, 0.8);
 }
 
 .player-section {
     width: 100%;
-    margin-top: 18px;
+    margin-top: 14px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding-top: 16px;
 }
@@ -582,23 +569,23 @@ button {
 .led-status-tag { display: block; font-size: 11px; font-weight: 800; }
 .led-player-name { display: block; font-size: 16px; font-weight: 700; color: #f8fafc; }
 
-/* VAR YAYIN GRAFİĞİ */
+/* CANLI YAYIN BİLDİRİM & ANİMASYON PANELİ */
 .var-broadcast-overlay {
     position: fixed;
-    top: 22px;
+    top: 20px;
     left: 50%;
-    -webkit-transform: translate(-50%, -150%);
-    transform: translate(-50%, -150%);
+    -webkit-transform: translate(-50%, -160%);
+    transform: translate(-50%, -160%);
     opacity: 0;
     pointer-events: none;
     z-index: 10000;
-    width: 460px;
+    width: 490px;
     max-width: 94%;
     background: #131836;
     border: 2px solid #6366f1;
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 14px 18px;
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.9);
     -webkit-transition: all 0.35s ease;
     transition: all 0.35s ease;
 }
@@ -609,9 +596,11 @@ button {
     opacity: 1;
 }
 
-.var-broadcast-overlay.decision-goal { border-color: #10b981; background: #0b261f; }
+.var-broadcast-overlay.decision-goal { border-color: #10b981; background: #07291f; }
 .var-broadcast-overlay.decision-cancel { border-color: #f43f5e; background: #2b1019; }
 .var-broadcast-overlay.decision-penalty { border-color: #fbbf24; background: #29200b; }
+.var-broadcast-overlay.decision-yellow { border-color: #eab308; background: #292107; }
+.var-broadcast-overlay.decision-info { border-color: #38bdf8; background: #0b2236; }
 
 .var-top-strip {
     display: -webkit-box;
@@ -620,7 +609,10 @@ button {
     -webkit-box-pack: justify;
     -ms-flex-pack: justify;
     justify-content: space-between;
-    margin-bottom: 6px;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    margin-bottom: 8px;
 }
 
 .var-tv-badge {
@@ -630,14 +622,154 @@ button {
     font-weight: 900;
     padding: 3px 10px;
     border-radius: 6px;
+    letter-spacing: 0.05em;
 }
 
-.var-title-text { font-size: 18px; font-weight: 800; color: #f8fafc; }
-.var-sub-text { font-size: 14px; color: #cbd5e1; margin-top: 2px; }
+.var-broadcast-overlay.decision-goal .var-tv-badge { background: #10b981; color: #04130d; }
+.var-broadcast-overlay.decision-cancel .var-tv-badge { background: #f43f5e; color: #ffffff; }
+.var-broadcast-overlay.decision-penalty .var-tv-badge { background: #fbbf24; color: #111827; }
+.var-broadcast-overlay.decision-yellow .var-tv-badge { background: #eab308; color: #111827; }
+.var-broadcast-overlay.decision-info .var-tv-badge { background: #0284c7; color: #ffffff; }
+
+.broadcast-body-row {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+
+.broadcast-visual-stage {
+    width: 82px;
+    height: 58px;
+    margin-right: 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+
+.broadcast-texts {
+    -webkit-box-flex: 1;
+    -ms-flex: 1;
+    flex: 1;
+    text-align: left;
+}
+
+.var-title-text { font-size: 18px; font-weight: 800; color: #f8fafc; line-height: 1.25; }
+.var-sub-text { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+.var-broadcast-overlay.decision-mvp {
+    border-color: #fbbf24;
+    box-shadow: 0 20px 55px rgba(245, 158, 11, 0.45);
+}
+
+/* GOL AĞLARI SARSMA ANİMASYONU */
+.goal-net-box {
+    position: relative;
+    width: 48px;
+    height: 36px;
+    border-top: 3px solid #f8fafc;
+    border-right: 3px solid #f8fafc;
+    border-bottom: 3px solid #f8fafc;
+    border-radius: 0 6px 6px 0;
+    background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 1px, transparent 1px, transparent 6px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 1px, transparent 1px, transparent 6px);
+    -webkit-animation: goal-net-shake 0.45s ease-in-out 0.35s 4;
+    animation: goal-net-shake 0.45s ease-in-out 0.35s 4;
+}
+
+.goal-flying-ball {
+    position: absolute;
+    left: 6px;
+    top: 17px;
+    font-size: 20px;
+    line-height: 1;
+    -webkit-animation: goal-ball-fly 2.2s ease-out infinite;
+    animation: goal-ball-fly 2.2s ease-out infinite;
+}
+
+@-webkit-keyframes goal-ball-fly {
+    0% { -webkit-transform: translate(0px, 8px) scale(0.85) rotate(0deg); }
+    30% { -webkit-transform: translate(34px, -2px) scale(1.1) rotate(360deg); }
+    50% { -webkit-transform: translate(38px, 2px) scale(1) rotate(420deg); }
+    100% { -webkit-transform: translate(34px, 6px) scale(0.95) rotate(450deg); }
+}
+
+@keyframes goal-ball-fly {
+    0% { transform: translate(0px, 8px) scale(0.85) rotate(0deg); }
+    30% { transform: translate(34px, -2px) scale(1.1) rotate(360deg); }
+    50% { transform: translate(38px, 2px) scale(1) rotate(420deg); }
+    100% { transform: translate(34px, 6px) scale(0.95) rotate(450deg); }
+}
+
+@-webkit-keyframes goal-net-shake {
+    0%, 100% { -webkit-transform: translateX(0) skewX(0deg); }
+    25% { -webkit-transform: translateX(5px) skewX(-8deg); }
+    50% { -webkit-transform: translateX(-3px) skewX(5deg); }
+    75% { -webkit-transform: translateX(4px) skewX(-6deg); }
+}
+
+@keyframes goal-net-shake {
+    0%, 100% { transform: translateX(0) skewX(0deg); }
+    25% { transform: translateX(5px) skewX(-8deg); }
+    50% { transform: translateX(-3px) skewX(5deg); }
+    75% { transform: translateX(4px) skewX(-6deg); }
+}
+
+/* KART / DÜDÜK / VAR ANİMASYONLARI */
+.anim-card-rect {
+    width: 24px;
+    height: 34px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    -webkit-animation: card-wave 0.7s ease-in-out infinite alternate;
+    animation: card-wave 0.7s ease-in-out infinite alternate;
+}
+.anim-card-rect.yellow { background: #facc15; border: 1px solid #fef08a; }
+.anim-card-rect.red { background: #ef4444; border: 1px solid #fecaca; }
+
+@-webkit-keyframes card-wave {
+    0% { -webkit-transform: rotate(-12deg) translateY(2px); }
+    100% { -webkit-transform: rotate(12deg) translateY(-3px); }
+}
+
+@keyframes card-wave {
+    0% { transform: rotate(-12deg) translateY(2px); }
+    100% { transform: rotate(12deg) translateY(-3px); }
+}
+
+.anim-pulse-icon {
+    font-size: 30px;
+    -webkit-animation: icon-pulse 0.8s ease-in-out infinite alternate;
+    animation: icon-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@-webkit-keyframes icon-pulse {
+    0% { -webkit-transform: scale(0.9); }
+    100% { -webkit-transform: scale(1.16); }
+}
+
+@keyframes icon-pulse {
+    0% { transform: scale(0.9); }
+    100% { transform: scale(1.16); }
+}
 
 /* İZLEYİCİ MODU (TV BOX VE TELEFON İÇİN BÜYÜK GÖRÜNÜM) */
 body.viewer-mode .controls,
-body.viewer-mode .score-actions,
 body.viewer-mode .player-section,
 body.viewer-mode .back-link,
 body.viewer-mode .add-crest-btn {
@@ -668,15 +800,11 @@ body.viewer-mode .score { font-size: 88px; }
     font-size: 14px;
 }
 .settings-file { width: 100%; font-size: 12px; color: #94a3b8; margin-top: 6px; }
-.settings-clear-logo {
-    margin-top: 6px; padding: 5px 8px; font-size: 12px; border-radius: 7px;
-    background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #fda4af; width: 100%;
-}
 .settings-code-box {
     margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(56, 189, 248, 0.12);
     border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; font-weight: 700; letter-spacing: 0.16em; text-align: center;
 }
-.settings-copy-btn, .settings-json-btn {
+.settings-copy-btn {
     width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 10px;
     border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.14); color: #7dd3fc; font-weight: 700;
 }
@@ -692,4 +820,148 @@ footer {
 @media (max-width: 720px) {
     .team-card { width: 100%; }
     .settings-grid-3, .settings-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   TURNUVA TEMALARI (SL / ŞL / AL / KL / ZTK)
+   ========================================================= */
+
+/* 1. TRENDYOL SÜPER LİG (SL) */
+body.theme-tsl {
+    --theme-accent: #e11d48;
+    --theme-secondary: #fbbf24;
+    background: radial-gradient(circle at top, #3b0714 0%, #160409 55%, #090204 100%) !important;
+}
+
+body.theme-tsl .scoreboard-card,
+body.theme-tsl .score-box,
+body.theme-tsl .header-bar,
+body.theme-tsl .roster-card,
+body.theme-tsl .timeline-card {
+    border-color: rgba(225, 29, 72, 0.55) !important;
+    box-shadow: 0 12px 35px rgba(225, 29, 72, 0.28) !important;
+}
+
+body.theme-tsl .period-badge {
+    background: rgba(225, 29, 72, 0.22) !important;
+    border-color: #fbbf24 !important;
+    color: #fde68a !important;
+}
+
+body.theme-tsl .league-brand-banner {
+    background: linear-gradient(135deg, #18181b, #881337) !important;
+    border-color: #fbbf24 !important;
+    color: #fef3c7 !important;
+}
+
+/* 2. UEFA ŞAMPİYONLAR LİGİ (ŞL) */
+body.theme-ucl {
+    --theme-accent: #38bdf8;
+    --theme-secondary: #1d4ed8;
+    background: radial-gradient(circle at top, #0c1e4a 0%, #050b1f 55%, #020510 100%) !important;
+}
+
+body.theme-ucl .scoreboard-card,
+body.theme-ucl .score-box,
+body.theme-ucl .header-bar,
+body.theme-ucl .roster-card,
+body.theme-ucl .timeline-card {
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    box-shadow: 0 12px 35px rgba(29, 78, 216, 0.32) !important;
+}
+
+body.theme-ucl .period-badge {
+    background: rgba(29, 78, 216, 0.28) !important;
+    border-color: #38bdf8 !important;
+    color: #bae6fd !important;
+}
+
+body.theme-ucl .league-brand-banner {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a) !important;
+    border-color: #60a5fa !important;
+    color: #e0f2fe !important;
+}
+
+/* 3. UEFA AVRUPA LİGİ (AL) */
+body.theme-uel {
+    --theme-accent: #f97316;
+    --theme-secondary: #ea580c;
+    background: radial-gradient(circle at top, #3b1706 0%, #140804 55%, #090402 100%) !important;
+}
+
+body.theme-uel .scoreboard-card,
+body.theme-uel .score-box,
+body.theme-uel .header-bar,
+body.theme-uel .roster-card,
+body.theme-uel .timeline-card {
+    border-color: rgba(249, 115, 22, 0.5) !important;
+    box-shadow: 0 12px 35px rgba(234, 88, 12, 0.28) !important;
+}
+
+body.theme-uel .period-badge {
+    background: rgba(234, 88, 12, 0.25) !important;
+    border-color: #f97316 !important;
+    color: #fed7aa !important;
+}
+
+body.theme-uel .league-brand-banner {
+    background: linear-gradient(135deg, #1c1917, #7c2d12) !important;
+    border-color: #fb923c !important;
+    color: #ffedd5 !important;
+}
+
+/* 4. UEFA KONFERANS LİGİ (KL) */
+body.theme-uecl {
+    --theme-accent: #10b981;
+    --theme-secondary: #059669;
+    background: radial-gradient(circle at top, #063729 0%, #031711 55%, #020b08 100%) !important;
+}
+
+body.theme-uecl .scoreboard-card,
+body.theme-uecl .score-box,
+body.theme-uecl .header-bar,
+body.theme-uecl .roster-card,
+body.theme-uecl .timeline-card {
+    border-color: rgba(16, 185, 129, 0.5) !important;
+    box-shadow: 0 12px 35px rgba(5, 150, 105, 0.28) !important;
+}
+
+body.theme-uecl .period-badge {
+    background: rgba(5, 150, 105, 0.25) !important;
+    border-color: #10b981 !important;
+    color: #a7f3d0 !important;
+}
+
+body.theme-uecl .league-brand-banner {
+    background: linear-gradient(135deg, #064e3b, #022c22) !important;
+    border-color: #34d399 !important;
+    color: #d1fae5 !important;
+}
+
+/* 5. ZİRAAT TÜRKİYE KUPASI (ZTK) */
+body.theme-ztk {
+    --theme-accent: #dc2626;
+    --theme-secondary: #f8fafc;
+    background: radial-gradient(circle at top, #450a0a 0%, #170404 55%, #090202 100%) !important;
+}
+
+body.theme-ztk .scoreboard-card,
+body.theme-ztk .score-box,
+body.theme-ztk .header-bar,
+body.theme-ztk .roster-card,
+body.theme-ztk .timeline-card {
+    border-color: rgba(220, 38, 38, 0.55) !important;
+    box-shadow: 0 12px 35px rgba(220, 38, 38, 0.3) !important;
+}
+
+body.theme-ztk .period-badge {
+    background: rgba(220, 38, 38, 0.25) !important;
+    border-color: #f87171 !important;
+    color: #fecaca !important;
+}
+
+body.theme-ztk .league-brand-banner {
+    background: linear-gradient(135deg, #991b1b, #18181b) !important;
+    border-color: #f8fafc !important;
+    color: #ffffff !important;
 }

@@ -1,8 +1,6 @@
 var SUPABASE_URL = 'https://svkspxcumzlrrpsitbmp.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_qYE2tRGTboTBdwjd0BFhcw_UZUIFuc5';
 
-var swalTheme = { background: '#111827', color: '#f8fafc' };
-
 function getUrlParam(name) {
     var search = window.location.search || '';
     if (search.charAt(0) === '?') search = search.substring(1);
@@ -18,6 +16,167 @@ function getUrlParam(name) {
 
 var joinedRoomCode = getUrlParam('room').replace(/\s+/g, '').toUpperCase();
 var isViewerMode = getUrlParam('view') === '1' && joinedRoomCode.length > 0;
+
+// ==========================================
+// TEMA & LİG MARKALAMA YÖNETİMİ
+// ==========================================
+var currentTheme = 'default';
+var leagueInfo = {
+    name: '',
+    logo: ''
+};
+
+var themePresets = {
+    'default': {
+        label: 'Varsayılan Koyu Tema',
+        defaultLeagueName: ''
+    },
+    'ucl': {
+        label: 'UEFA Şampiyonlar Ligi (ŞL)',
+        defaultLeagueName: 'UEFA Şampiyonlar Ligi'
+    },
+    'uel': {
+        label: 'UEFA Avrupa Ligi (AL)',
+        defaultLeagueName: 'UEFA Avrupa Ligi'
+    },
+    'uecl': {
+        label: 'UEFA Konferans Ligi (KL)',
+        defaultLeagueName: 'UEFA Konferans Ligi'
+    }
+};
+
+function applyThemeAndLeagueUI() {
+    document.body.classList.remove('theme-ucl', 'theme-uel', 'theme-uecl');
+    if (currentTheme && currentTheme !== 'default') {
+        document.body.classList.add('theme-' + currentTheme);
+    }
+
+    var banner = document.getElementById('leagueBrandBanner');
+    var nameEl = document.getElementById('leagueNameDisplay');
+    var imgEl = document.getElementById('leagueLogoImg');
+
+    if (!banner || !nameEl || !imgEl) return;
+
+    var hasName = Boolean(leagueInfo.name && leagueInfo.name.trim());
+    var hasLogo = Boolean(leagueInfo.logo && leagueInfo.logo.trim());
+
+    if (hasName || hasLogo) {
+        banner.style.display = 'inline-flex';
+        nameEl.textContent = hasName ? leagueInfo.name.trim() : '';
+        nameEl.style.display = hasName ? 'inline' : 'none';
+
+        if (hasLogo) {
+            imgEl.src = leagueInfo.logo.trim();
+            imgEl.style.display = 'inline-block';
+        } else {
+            imgEl.removeAttribute('src');
+            imgEl.style.display = 'none';
+        }
+    } else {
+        banner.style.display = 'none';
+    }
+}
+
+function openThemeAndLeagueModal() {
+    if (isViewerMode) return;
+
+    Swal.fire({
+        background: '#111827',
+        color: '#f8fafc',
+        title: '🎨 Turnuva Teması & Lig Ayarları',
+        width: 520,
+        showCancelButton: true,
+        confirmButtonText: 'Uygula',
+        cancelButtonText: 'İptal',
+        confirmButtonColor: '#38bdf8',
+        cancelButtonColor: '#334155',
+        html:
+            '<div class="settings-form">' +
+                '<div class="settings-group">' +
+                    '<label>Yayın / Skorbord Teması</label>' +
+                    '<select id="swalThemeSelect" class="settings-select">' +
+                        '<option value="default"' + (currentTheme === 'default' ? ' selected' : '') + '>🌌 Varsayılan Gece Teması</option>' +
+                        '<option value="ucl"' + (currentTheme === 'ucl' ? ' selected' : '') + '>⭐ UEFA Şampiyonlar Ligi (ŞL)</option>' +
+                        '<option value="uel"' + (currentTheme === 'uel' ? ' selected' : '') + '>🔥 UEFA Avrupa Ligi (AL)</option>' +
+                        '<option value="uecl"' + (currentTheme === 'uecl' ? ' selected' : '') + '>💚 UEFA Konferans Ligi (KL)</option>' +
+                    '</select>' +
+                '</div>' +
+                '<div class="settings-group">' +
+                    '<label>Lig / Turnuva Adı</label>' +
+                    '<input id="swalLeagueName" type="text" class="settings-input" placeholder="Ör: Trendyol Süper Lig / UEFA Şampiyonlar Ligi" value="' + (leagueInfo.name || '').replace(/"/g, '&quot;') + '">' +
+                '</div>' +
+                '<div class="settings-group">' +
+                    '<label>Lig Arması URL</label>' +
+                    '<input id="swalLeagueLogoUrl" type="text" class="settings-input" placeholder="https://.../lig-armasi.png" value="' + (leagueInfo.logo.indexOf('data:') === 0 ? '' : (leagueInfo.logo || '')) + '">' +
+                '</div>' +
+                '<div class="settings-group" style="margin-bottom:0;">' +
+                    '<label>veya Cihazdan Lig Arması Seç</label>' +
+                    '<input id="swalLeagueLogoFile" type="file" accept="image/*" class="settings-file">' +
+                    (leagueInfo.logo ? '<div style="margin-top:8px;"><button type="button" id="swalClearLeagueLogo" style="padding:6px 10px; border-radius:8px; background:#f43f5e; color:#fff; font-size:12px; font-weight:700;">🗑️ Mevcut Lig Armasını Kaldır</button></div>' : '') +
+                '</div>' +
+            '</div>',
+        didOpen: function () {
+            var themeSelect = document.getElementById('swalThemeSelect');
+            var leagueNameInput = document.getElementById('swalLeagueName');
+            var clearBtn = document.getElementById('swalClearLeagueLogo');
+
+            themeSelect.onchange = function () {
+                var chosen = themeSelect.value;
+                var preset = themePresets[chosen];
+                if (preset) {
+                    leagueNameInput.value = preset.defaultLeagueName;
+                }
+            };
+
+            if (clearBtn) {
+                clearBtn.onclick = function () {
+                    leagueInfo.logo = '';
+                    document.getElementById('swalLeagueLogoUrl').value = '';
+                    clearBtn.textContent = '✅ Arma Kaldırılacak';
+                    clearBtn.disabled = true;
+                };
+            }
+        },
+        preConfirm: function () {
+            var selectedTheme = document.getElementById('swalThemeSelect').value;
+            var enteredName = document.getElementById('swalLeagueName').value.trim();
+            var enteredUrl = document.getElementById('swalLeagueLogoUrl').value.trim();
+            var fileInput = document.getElementById('swalLeagueLogoFile');
+
+            return new Promise(function (resolve) {
+                if (fileInput.files && fileInput.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function () {
+                        resolve({ theme: selectedTheme, name: enteredName, logo: reader.result });
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else if (enteredUrl) {
+                    resolve({ theme: selectedTheme, name: enteredName, logo: enteredUrl });
+                } else {
+                    resolve({ theme: selectedTheme, name: enteredName, logo: leagueInfo.logo });
+                }
+            });
+        }
+    }).then(function (res) {
+        if (!res.value) return;
+        currentTheme = res.value.theme;
+        leagueInfo.name = res.value.name;
+        leagueInfo.logo = res.value.logo;
+
+        applyThemeAndLeagueUI();
+        syncPublicRoomCloud(true);
+
+        Swal.fire({
+            background: '#111827',
+            color: '#f8fafc',
+            title: 'Tema & Lig Güncellendi',
+            text: (themePresets[currentTheme] ? themePresets[currentTheme].label : 'Tema') + ' aktif edildi.',
+            icon: 'success',
+            timer: 1500,
+            showConfirmButton: false
+        });
+    });
+}
 
 // ==========================================
 // WEB AUDIO API - GERÇEKÇİ MAÇ SES EFEKTLERİ
@@ -37,6 +196,9 @@ function getAudioContext() {
     }
     return audioCtx;
 }
+
+document.addEventListener('click', function () { getAudioContext(); }, false);
+document.addEventListener('keydown', function () { getAudioContext(); }, false);
 
 function toggleSoundEffects() {
     soundEnabled = !soundEnabled;
@@ -223,11 +385,12 @@ function playMatchSound(type) {
         synthWhistle(ctx, now, 0.24, 2850);
         synthWhistle(ctx, now + 0.32, 0.24, 2850);
         synthWhistle(ctx, now + 0.64, 0.68, 2780);
+    } else if (type === 'mvp_fanfare') {
+        synthChime(ctx, now, [523.25, 659.25, 783.99, 1046.50]);
     } else if (type === 'yellow_card') synthCardSound(ctx, now, false);
     else if (type === 'red_card' || type === 'second_yellow') synthCardSound(ctx, now, true);
     else if (type === 'injury') synthInjurySound(ctx, now);
     else if (type === 'sub') synthChime(ctx, now, [587.33, 440, 659.25]);
-    else if (type === 'assist') synthChime(ctx, now, [523.25, 659.25, 783.99]);
     else if (type === 'stoppage') synthChime(ctx, now, [659.25, 880]);
     else if (type === 'var_check') synthChime(ctx, now, [440, 554.37, 659.25, 880]);
     else if (type === 'var_cancel') {
@@ -237,7 +400,7 @@ function playMatchSound(type) {
 }
 
 // ==========================================
-// 4. HAKEM LED TABELASI VE VAR OVERLAY
+// HAKEM LED TABELASI VE ANİMASYONLU YAYIN BİLDİRİMİ
 // ==========================================
 var boardHideTimeout = null;
 var varHideTimeout = null;
@@ -264,24 +427,61 @@ function showFourthOfficialBoard(teamName, inNum, inName, outNum, outName) {
     }, 8500);
 }
 
-function showVarBanner(mode, title, subtitle, timeStr, durationMs) {
+function getStageAnimationHtml(animType) {
+    if (animType === 'goal_net') return '<span class="goal-flying-ball">⚽</span><div class="goal-net-box"></div>';
+    if (animType === 'yellow_card') return '<div class="anim-card-rect yellow"></div>';
+    if (animType === 'red_card') return '<div class="anim-card-rect red"></div>';
+    if (animType === 'injury') return '<span class="anim-pulse-icon">🚑</span>';
+    if (animType === 'whistle') return '<span class="anim-pulse-icon">📣</span>';
+    if (animType === 'penalty') return '<span class="anim-pulse-icon">🎯</span>';
+    if (animType === 'period') return '<span class="anim-pulse-icon">🚩</span>';
+    if (animType === 'stoppage') return '<span class="anim-pulse-icon">⏱️</span>';
+    if (animType === 'mvp_trophy') return '<span class="anim-pulse-icon">🏆</span>';
+    return '<span class="anim-pulse-icon">📺</span>';
+}
+
+function showBroadcastAlert(options) {
     var overlay = document.getElementById('varBroadcastOverlay');
-    overlay.classList.remove('decision-goal', 'decision-cancel', 'decision-penalty');
+    overlay.className = 'var-broadcast-overlay';
 
-    if (mode === 'goal') overlay.classList.add('decision-goal');
-    else if (mode === 'cancel') overlay.classList.add('decision-cancel');
-    else if (mode === 'penalty') overlay.classList.add('decision-penalty');
+    if (options.theme === 'goal') overlay.classList.add('decision-goal');
+    else if (options.theme === 'cancel') overlay.classList.add('decision-cancel');
+    else if (options.theme === 'penalty') overlay.classList.add('decision-penalty');
+    else if (options.theme === 'yellow') overlay.classList.add('decision-yellow');
+    else if (options.theme === 'mvp') overlay.classList.add('decision-penalty', 'decision-mvp');
+    else if (options.theme === 'info') overlay.classList.add('decision-info');
 
-    document.getElementById('varMinuteBadge').textContent = timeStr || getCurrentTimeString();
-    document.getElementById('varOverlayTitle').textContent = title;
-    document.getElementById('varOverlaySubtitle').textContent = subtitle;
+    document.getElementById('broadcastBadgeText').textContent = options.badge || 'CANLI YAYIN';
+    document.getElementById('varMinuteBadge').textContent = options.time || getCurrentTimeString();
+    document.getElementById('broadcastVisualStage').innerHTML = getStageAnimationHtml(options.anim || 'var');
+    document.getElementById('varOverlayTitle').textContent = options.title || '';
+    document.getElementById('varOverlaySubtitle').textContent = options.subtitle || '';
 
     overlay.classList.add('active');
     clearTimeout(varHideTimeout);
-    if (durationMs > 0) {
+    var dur = (options.durationMs !== undefined) ? options.durationMs : 6500;
+    if (dur > 0) {
         varHideTimeout = setTimeout(function () {
             overlay.classList.remove('active');
-        }, durationMs);
+        }, dur);
+    }
+}
+
+function triggerMatchEventBroadcast(evt) {
+    if (evt.sound) playMatchSound(evt.sound);
+
+    if (evt.visualType === 'sub') {
+        showFourthOfficialBoard(evt.teamName, evt.inNum, evt.inName, evt.outNum, evt.outName);
+    } else if (evt.visualType === 'alert') {
+        showBroadcastAlert({
+            theme: evt.alertTheme || 'info',
+            badge: evt.alertBadge || 'CANLI YAYIN',
+            anim: evt.alertAnim || 'var',
+            title: evt.alertTitle || '',
+            subtitle: evt.alertSubtitle || '',
+            time: evt.time,
+            durationMs: evt.durationMs !== undefined ? evt.durationMs : 6500
+        });
     }
 }
 
@@ -474,6 +674,236 @@ var superLigDatabase = {
 var players = { A: [], B: [] };
 var matchEvents = [];
 
+// ==========================================
+// FUTBOL KURALI & KADRO KONTROL YARDIMCILARI
+// ==========================================
+function isPlayerRedCarded(player) {
+    if (!player) return false;
+    if (player.sentOff) return true;
+    for (var i = 0; i < player.events.length; i++) {
+        if (player.events[i].type === 'kirmizi') {
+            player.sentOff = true;
+            return true;
+        }
+    }
+    return false;
+}
+
+function getRedCardCount(team) {
+    var count = 0;
+    for (var i = 0; i < players[team].length; i++) {
+        if (isPlayerRedCarded(players[team][i])) count++;
+    }
+    return count;
+}
+
+function getMaxAllowedOnPitch(team) {
+    var max = 11 - getRedCardCount(team);
+    return max < 0 ? 0 : max;
+}
+
+function getActiveStarters(team) {
+    var list = [];
+    for (var i = 0; i < players[team].length; i++) {
+        var p = players[team][i];
+        if (p.role === 'starter' && !isPlayerRedCarded(p)) {
+            list.push(p);
+        }
+    }
+    return list;
+}
+
+function getEligibleBench(team) {
+    var list = [];
+    for (var i = 0; i < players[team].length; i++) {
+        var p = players[team][i];
+        if (p.role === 'bench' && !p.subbedOutTime && !isPlayerRedCarded(p)) {
+            list.push(p);
+        }
+    }
+    return list;
+}
+
+// ==========================================
+// İSTATİSTİK BAZLI MAÇIN OYUNCUSU (MVP) MOTORU
+// ==========================================
+function calculateMatchMVP() {
+    var scoreA = parseInt(document.getElementById('scoreA').textContent, 10) || 0;
+    var scoreB = parseInt(document.getElementById('scoreB').textContent, 10) || 0;
+    var teamAName = getTeamName('A');
+    var teamBName = getTeamName('B');
+
+    var candidates = [];
+    var teams = ['A', 'B'];
+
+    for (var t = 0; t < teams.length; t++) {
+        var team = teams[t];
+        var teamName = team === 'A' ? teamAName : teamBName;
+        var teamLogo = teamLogos[team] || '';
+        var isWinner = (team === 'A' && scoreA > scoreB) || (team === 'B' && scoreB > scoreA);
+        var isDraw = scoreA === scoreB;
+        var conceded = team === 'A' ? scoreB : scoreA;
+
+        for (var i = 0; i < players[team].length; i++) {
+            var p = players[team][i];
+            if (isPlayerRedCarded(p)) continue;
+
+            var goals = 0, assists = 0, yellows = 0, fouls = 0;
+            for (var e = 0; e < p.events.length; e++) {
+                var et = p.events[e].type;
+                if (et === 'gol') goals++;
+                else if (et === 'asist') assists++;
+                else if (et === 'sari') yellows++;
+                else if (et === 'faul') fouls++;
+            }
+
+            var playedMatch = (p.role === 'starter') || Boolean(p.subbedInTime) || Boolean(p.subbedOutTime) || (goals + assists + yellows + fouls > 0);
+            if (!playedMatch) continue;
+
+            var pts = 0;
+            pts += goals * 10;
+            pts += assists * 6;
+            if (isWinner) pts += 4;
+            else if (isDraw) pts += 2;
+            if (conceded === 0 && (p.role === 'starter' || p.subbedOutTime)) pts += 2;
+            if (p.role === 'starter' && !p.subbedOutTime) pts += 1;
+            pts -= yellows * 3;
+            pts -= fouls * 1;
+
+            var rating = 6.0 + (goals * 1.3) + (assists * 0.85) + (isWinner ? 0.35 : 0) + (conceded === 0 ? 0.25 : 0) - (yellows * 0.45) - (fouls * 0.15);
+            if (rating > 10.0) rating = 10.0;
+            if (rating < 4.5) rating = 4.5;
+
+            candidates.push({
+                player: p,
+                team: team,
+                teamName: teamName,
+                teamLogo: teamLogo,
+                goals: goals,
+                assists: assists,
+                yellows: yellows,
+                fouls: fouls,
+                points: pts,
+                rating: rating.toFixed(1),
+                isWinner: isWinner
+            });
+        }
+    }
+
+    candidates.sort(function (a, b) {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.goals !== a.goals) return b.goals - a.goals;
+        if (b.assists !== a.assists) return b.assists - a.assists;
+        if (a.yellows !== b.yellows) return a.yellows - b.yellows;
+        return (b.isWinner ? 1 : 0) - (a.isWinner ? 1 : 0);
+    });
+
+    return candidates;
+}
+
+function buildMvpSummaryStatsLine(c) {
+    var parts = [];
+    if (c.goals > 0) parts.push('⚽ ' + c.goals + ' Gol');
+    if (c.assists > 0) parts.push('🅰️ ' + c.assists + ' Asist');
+    if (c.yellows > 0) parts.push('🟨 ' + c.yellows + ' Sarı');
+    if (parts.length === 0) {
+        parts.push(c.isWinner ? '🏆 Galibiyet Katkısı' : '⭐ İstikrarlı Performans');
+    }
+    parts.push('Reyting: ' + c.rating + '/10');
+    return parts.join(' • ');
+}
+
+function finishMatchAndShowMVP(autoTriggered) {
+    if (isViewerMode) return;
+
+    if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        document.getElementById('startBtn').textContent = '▶️ Başlat';
+    }
+
+    var candidates = calculateMatchMVP();
+    var timeStr = getCurrentTimeString();
+    var teamAName = getTeamName('A');
+    var teamBName = getTeamName('B');
+    var scoreA = document.getElementById('scoreA').textContent;
+    var scoreB = document.getElementById('scoreB').textContent;
+
+    if (!candidates || candidates.length === 0) {
+        Swal.fire({
+            background: '#111827',
+            color: '#f8fafc',
+            title: '🏁 Maç Sona Erdi (' + scoreA + ' - ' + scoreB + ')',
+            text: 'MVP hesaplamak için takımlarda kayıtlı oyuncu bulunamadı.',
+            icon: 'info',
+            confirmButtonColor: '#38bdf8'
+        });
+        return;
+    }
+
+    var mvp = candidates[0];
+    var statsLine = buildMvpSummaryStatsLine(mvp);
+
+    var mvpEvt = {
+        time: timeStr,
+        text: '🏆 [' + timeStr + '] MAÇIN OYUNCUSU (MVP): #' + mvp.player.number + ' ' + mvp.player.name + ' (' + mvp.teamName + ') — ' + statsLine,
+        visualId: 'mvp_' + new Date().getTime(),
+        visualType: 'alert',
+        sound: autoTriggered ? 'period_end' : 'mvp_fanfare',
+        alertTheme: 'mvp',
+        alertBadge: '🏆 MAÇIN OYUNCUSU (MVP) • ' + mvp.rating + ' PUAN',
+        alertAnim: 'mvp_trophy',
+        alertTitle: '#' + mvp.player.number + ' ' + mvp.player.name.toUpperCase() + ' (' + mvp.teamName + ')',
+        alertSubtitle: statsLine,
+        durationMs: 12000
+    };
+
+    matchEvents.unshift(mvpEvt);
+    renderTimeline();
+    triggerMatchEventBroadcast(mvpEvt);
+    syncPublicRoomCloud(true);
+
+    var topListHtml = '';
+    var maxShow = Math.min(3, candidates.length);
+    for (var i = 0; i < maxShow; i++) {
+        var item = candidates[i];
+        var rankBadge = i === 0 ? '🥇 MVP' : (i === 1 ? '🥈 2.' : '🥉 3.');
+        var bgStyle = i === 0
+            ? 'background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(217,119,6,0.12)); border: 1.5px solid #fbbf24;'
+            : 'background: rgba(30,41,59,0.75); border: 1px solid rgba(148,163,184,0.2);';
+
+        topListHtml +=
+            '<div style="' + bgStyle + ' border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; text-align: left;">' +
+                '<div>' +
+                    '<div style="font-size: 11px; font-weight: 800; color: ' + (i === 0 ? '#fbbf24' : '#94a3b8') + '; letter-spacing: 0.5px;">' + rankBadge + ' • ' + item.teamName.toUpperCase() + '</div>' +
+                    '<div style="font-size: ' + (i === 0 ? '18px' : '15px') + '; font-weight: 800; color: #f8fafc; margin-top: 2px;">#' + item.player.number + ' ' + item.player.name + '</div>' +
+                    '<div style="font-size: 12px; color: #cbd5e1; margin-top: 3px;">' +
+                        '⚽ ' + item.goals + ' Gol &nbsp;•&nbsp; 🅰️ ' + item.assists + ' Asist' + (item.yellows > 0 ? ' &nbsp;•&nbsp; 🟨 ' + item.yellows : '') +
+                    '</div>' +
+                '</div>' +
+                '<div style="text-align: right;">' +
+                    '<div style="background: ' + (i === 0 ? '#fbbf24' : '#334155') + '; color: ' + (i === 0 ? '#111827' : '#f8fafc') + '; font-weight: 900; font-size: 16px; padding: 6px 10px; border-radius: 10px;">' + item.rating + '</div>' +
+                    '<div style="font-size: 10px; color: #94a3b8; margin-top: 3px;">' + item.points + ' MVP Puanı</div>' +
+                '</div>' +
+            '</div>';
+    }
+
+    Swal.fire({
+        background: '#0f172a',
+        color: '#f8fafc',
+        width: 520,
+        title: '🏆 MAÇ SONUCU & MAÇIN OYUNCUSU',
+        html:
+            (leagueInfo.name ? '<div style="font-size:12px; font-weight:800; color:#94a3b8; margin-bottom:6px; text-transform:uppercase;">' + leagueInfo.name + '</div>' : '') +
+            '<div style="background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; padding: 10px; margin-bottom: 14px; font-size: 16px; font-weight: 800; color: #38bdf8;">' +
+                teamAName + ' &nbsp;<span style="color:#fbbf24; font-size:20px;">' + scoreA + ' - ' + scoreB + '</span>&nbsp; ' + teamBName +
+            '</div>' +
+            topListHtml,
+        confirmButtonText: 'Harika!',
+        confirmButtonColor: '#f59e0b'
+    });
+}
+
 function getTimeSpeedMultiplier() {
     if (currentPeriod === 1 && singleHalfMinutes > 0) return 45 / singleHalfMinutes;
     if (currentPeriod === 2 && totalMatchMinutes > singleHalfMinutes) {
@@ -635,6 +1065,9 @@ function syncPublicRoomCloud(immediate) {
             code: roomCode,
             sport_type: 'Futbol',
             target_page: 'football.html',
+            theme_id: currentTheme || 'default',
+            league_name: leagueInfo.name || '',
+            league_logo: leagueInfo.logo || '',
             team_a: getTeamName('A'),
             team_b: getTeamName('B'),
             logo_a: teamLogos.A || '',
@@ -666,7 +1099,7 @@ function syncPublicRoomCloud(immediate) {
         pushToSupabase();
     } else {
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(pushToSupabase, 400);
+        syncTimeout = setTimeout(pushToSupabase, 250);
     }
 }
 
@@ -700,33 +1133,32 @@ function handleViewerVisualTriggers(eventsList) {
     if (latest.visualId === lastSeenVisualEventId) return;
     lastSeenVisualEventId = latest.visualId;
 
-    if (latest.visualType === 'sub') {
-        showFourthOfficialBoard(latest.teamName, latest.inNum, latest.inName, latest.outNum, latest.outName);
-        playMatchSound('sub');
-    } else if (latest.visualType === 'var_check') {
-        showVarBanner('checking', latest.varTitle, latest.varSubtitle, latest.time, 0);
-        playMatchSound('var_check');
-    } else if (latest.visualType === 'var_decision') {
-        showVarBanner(latest.varMode, latest.varTitle, latest.varSubtitle, latest.time, 7500);
-        if (latest.varSound) playMatchSound(latest.varSound);
-    }
+    triggerMatchEventBroadcast(latest);
 }
 
 function applyCloudRoomData(data) {
     if (!data) return;
+
+    if (data.theme_id) currentTheme = data.theme_id;
+    if (data.league_name !== undefined) leagueInfo.name = data.league_name || '';
+    if (data.league_logo !== undefined) leagueInfo.logo = data.league_logo || '';
+    applyThemeAndLeagueUI();
 
     if (data.team_a) setTeamName('A', data.team_a);
     if (data.team_b) setTeamName('B', data.team_b);
     teamLogos.A = data.logo_a || '';
     teamLogos.B = data.logo_b || '';
 
-    document.getElementById('scoreA').textContent = String(data.score_a !== null && data.score_a !== undefined ? data.score_a : 0);
-    document.getElementById('scoreB').textContent = String(data.score_b !== null && data.score_b !== undefined ? data.score_b : 0);
+    var oldScoreA = document.getElementById('scoreA').textContent;
+    var oldScoreB = document.getElementById('scoreB').textContent;
+    var newScoreA = String(data.score_a !== null && data.score_a !== undefined ? data.score_a : 0);
+    var newScoreB = String(data.score_b !== null && data.score_b !== undefined ? data.score_b : 0);
 
-    var serverSec = data.total_seconds || 0;
-    if (!isRunning || Math.abs(totalSeconds - serverSec) > 3) {
-        totalSeconds = serverSec;
-    }
+    document.getElementById('scoreA').textContent = newScoreA;
+    document.getElementById('scoreB').textContent = newScoreB;
+
+    if (oldScoreA !== newScoreA) flashScoreElement('A');
+    if (oldScoreB !== newScoreB) flashScoreElement('B');
 
     stoppageMinutes = data.stoppage_minutes || 0;
     singleHalfMinutes = data.single_half_minutes || 45;
@@ -737,6 +1169,25 @@ function applyCloudRoomData(data) {
 
     if (data.period_name) {
         document.getElementById('periodDisplay').textContent = data.period_name;
+        if (data.period_name.indexOf('2. Devre') !== -1) currentPeriod = 2;
+        else if (data.period_name.indexOf('1. Uzatma') !== -1) currentPeriod = 3;
+        else if (data.period_name.indexOf('2. Uzatma') !== -1) currentPeriod = 4;
+        else currentPeriod = 1;
+    }
+
+    var serverSec = data.total_seconds || 0;
+    if (isRunning && data.updated_at) {
+        var updatedMs = Date.parse(data.updated_at);
+        if (!isNaN(updatedMs)) {
+            var networkLagSec = Math.max(0, (new Date().getTime() - updatedMs) / 1000);
+            if (networkLagSec < 15) {
+                serverSec += networkLagSec * getTimeSpeedMultiplier();
+            }
+        }
+    }
+
+    if (!isRunning || Math.abs(totalSeconds - serverSec) > 1.5) {
+        totalSeconds = serverSec;
     }
 
     updateTeamLogosDisplay();
@@ -755,10 +1206,9 @@ function applyCloudRoomData(data) {
             var now = new Date().getTime();
             var deltaSec = (now - viewerLastFrameTime) / 1000;
             viewerLastFrameTime = now;
-            var mult = totalMatchMinutes > 0 ? 90 / totalMatchMinutes : 1;
-            totalSeconds += deltaSec * mult;
+            totalSeconds += deltaSec * getTimeSpeedMultiplier();
             renderTimerNumbers();
-        }, 200);
+        }, 150);
     }
 }
 
@@ -811,7 +1261,6 @@ function initViewerMode(code) {
 
         applyCloudRoomData(data);
 
-        // TV Box ve tüm cihazlar için 1.5 saniyede bir kesintisiz canlı senkronizasyon
         viewerPollInterval = setInterval(function () {
             fetchRoomStateRest(code, function (pollErr, freshData) {
                 if (pollErr) return;
@@ -824,7 +1273,7 @@ function initViewerMode(code) {
                 }
                 applyCloudRoomData(freshData);
             });
-        }, 1500);
+        }, 1200);
     });
 }
 
@@ -850,16 +1299,16 @@ function updateTimerDisplay() {
         } else if (currentPeriod === 2 && totalSeconds >= 90 * 60) {
             totalSeconds = 90 * 60;
             renderTimerNumbers();
-            pauseTimerAtMilestone(
-                '90 Dakika Tamamlandı! (90:00)',
-                'Gerçek ' + totalMatchMinutes + ' dakikalık maç süresi doldu.'
-            );
+            clearInterval(timerInterval);
+            isRunning = false;
+            document.getElementById('startBtn').textContent = '▶️ Başlat';
+            finishMatchAndShowMVP(true);
         }
 
         var wholeSec = Math.floor(totalSeconds);
-        if (wholeSec - lastSyncedWholeSecond >= 4) {
+        if (wholeSec !== lastSyncedWholeSecond) {
             lastSyncedWholeSecond = wholeSec;
-            syncPublicRoomCloud(false);
+            syncPublicRoomCloud(true);
         }
     }
 }
@@ -868,7 +1317,24 @@ function pauseTimerAtMilestone(title, text) {
     clearInterval(timerInterval);
     isRunning = false;
     document.getElementById('startBtn').textContent = '▶️ Başlat';
-    playMatchSound('period_end');
+
+    var timeStr = getCurrentTimeString();
+    var evt = {
+        time: timeStr,
+        text: '🏁 [' + timeStr + '] ' + title,
+        visualId: 'end_' + new Date().getTime(),
+        visualType: 'alert',
+        sound: 'period_end',
+        alertTheme: 'info',
+        alertBadge: 'DÜDÜK ÇALDI',
+        alertAnim: 'whistle',
+        alertTitle: title,
+        alertSubtitle: text,
+        durationMs: 7500
+    };
+    matchEvents.unshift(evt);
+    renderTimeline();
+    triggerMatchEventBroadcast(evt);
     syncPublicRoomCloud(true);
 
     Swal.fire({
@@ -891,7 +1357,7 @@ function openSettingsModal() {
         background: '#111827',
         color: '#f8fafc',
         title: 'Skorbord Ayarları',
-        width: 540,
+        width: 560,
         showCancelButton: true,
         confirmButtonText: 'Kaydet',
         cancelButtonText: 'İptal',
@@ -903,6 +1369,22 @@ function openSettingsModal() {
                     '<div class="settings-group"><label>Tek Devre (dk)</label><input id="swalSingleHalf" type="number" min="1" max="120" class="settings-input" value="' + singleHalfMinutes + '"></div>' +
                     '<div class="settings-group"><label>Maç Süresi (dk)</label><input id="swalTotalMatch" type="number" min="1" max="240" class="settings-input" value="' + totalMatchMinutes + '"></div>' +
                     '<div class="settings-group"><label>Devre Arası (dk)</label><input id="swalHalfTime" type="number" min="0" max="60" class="settings-input" value="' + halfTimeMinutes + '"></div>' +
+                '</div>' +
+                '<div class="settings-grid-2">' +
+                    '<div class="settings-group"><label>Turnuva Teması</label>' +
+                        '<select id="swalSettingsTheme" class="settings-select">' +
+                            '<option value="default"' + (currentTheme === 'default' ? ' selected' : '') + '>Varsayılan Tema</option>' +
+                            '<option value="ucl"' + (currentTheme === 'ucl' ? ' selected' : '') + '>Şampiyonlar Ligi (ŞL)</option>' +
+                            '<option value="uel"' + (currentTheme === 'uel' ? ' selected' : '') + '>Avrupa Ligi (AL)</option>' +
+                            '<option value="uecl"' + (currentTheme === 'uecl' ? ' selected' : '') + '>Konferans Ligi (KL)</option>' +
+                        '</select>' +
+                    '</div>' +
+                    '<div class="settings-group"><label>Lig / Turnuva Adı</label><input id="swalSettingsLeagueName" type="text" class="settings-input" placeholder="Ör: UEFA Şampiyonlar Ligi" value="' + (leagueInfo.name || '').replace(/"/g, '&quot;') + '"></div>' +
+                '</div>' +
+                '<div class="settings-group">' +
+                    '<label>Lig Arması (URL veya Cihazdan Dosya)</label>' +
+                    '<input id="swalSettingsLeagueUrl" type="text" class="settings-input" placeholder="https://.../lig-armasi.png" value="' + (leagueInfo.logo.indexOf('data:') === 0 ? '' : (leagueInfo.logo || '')) + '">' +
+                    '<input id="swalSettingsLeagueFile" type="file" accept="image/*" class="settings-file">' +
                 '</div>' +
                 '<div class="settings-grid-2">' +
                     '<div class="settings-group"><label>' + teamAName + ' Arması</label><input id="swalLogoUrlA" type="text" class="settings-input" placeholder="Arma URL..." value="' + (teamLogos.A.indexOf('data:') === 0 ? '' : teamLogos.A) + '"><input id="swalLogoFileA" type="file" accept="image/*" class="settings-file"></div>' +
@@ -925,6 +1407,13 @@ function openSettingsModal() {
             var codeBox = document.getElementById('swalCodePreview');
             var codeVal = document.getElementById('swalCodeValue');
             var copyBtn = document.getElementById('swalCopyLinkBtn');
+            var themeSel = document.getElementById('swalSettingsTheme');
+            var leagueInput = document.getElementById('swalSettingsLeagueName');
+
+            themeSel.onchange = function () {
+                var preset = themePresets[themeSel.value];
+                if (preset) leagueInput.value = preset.defaultLeagueName;
+            };
 
             singleInput.oninput = function () {
                 var val = parseInt(singleInput.value, 10);
@@ -958,6 +1447,8 @@ function openSettingsModal() {
             var parsedHalf = parseInt(document.getElementById('swalHalfTime').value, 10);
             var vis = document.getElementById('swalVisibility').value;
             var codeVal = document.getElementById('swalCodeValue').textContent.trim();
+            var pickedTheme = document.getElementById('swalSettingsTheme').value;
+            var pickedLeagueName = document.getElementById('swalSettingsLeagueName').value.trim();
 
             var readLogo = function (urlId, fileId, currentVal) {
                 return new Promise(function (resolve) {
@@ -977,7 +1468,8 @@ function openSettingsModal() {
 
             return Promise.all([
                 readLogo('swalLogoUrlA', 'swalLogoFileA', teamLogos.A),
-                readLogo('swalLogoUrlB', 'swalLogoFileB', teamLogos.B)
+                readLogo('swalLogoUrlB', 'swalLogoFileB', teamLogos.B),
+                readLogo('swalSettingsLeagueUrl', 'swalSettingsLeagueFile', leagueInfo.logo)
             ]).then(function (logos) {
                 var safeSingle = isNaN(parsedSingle) || parsedSingle < 1 ? 45 : parsedSingle;
                 var safeTotal = isNaN(parsedTotal) || parsedTotal < 1 ? safeSingle * 2 : parsedTotal;
@@ -989,6 +1481,9 @@ function openSettingsModal() {
                     halfTimeMinutes: safeHalf,
                     logoA: logos[0],
                     logoB: logos[1],
+                    theme: pickedTheme,
+                    leagueName: pickedLeagueName,
+                    leagueLogo: logos[2],
                     visibilityMode: vis,
                     roomCode: vis === 'public' ? (codeVal && codeVal !== 'BEKLENİYOR' ? codeVal : (roomCode || generateSixDigitCode())) : ''
                 };
@@ -1002,6 +1497,9 @@ function openSettingsModal() {
         halfTimeMinutes = result.halfTimeMinutes;
         teamLogos.A = result.logoA;
         teamLogos.B = result.logoB;
+        currentTheme = result.theme;
+        leagueInfo.name = result.leagueName;
+        leagueInfo.logo = result.leagueLogo;
         visibilityMode = result.visibilityMode;
         roomCode = result.roomCode;
 
@@ -1009,6 +1507,7 @@ function openSettingsModal() {
             deletePublicRoomCloud(previousRoomCode);
         }
 
+        applyThemeAndLeagueUI();
         updateDurationSummaryDisplay();
         updateTeamLogosDisplay();
         updateRoomBadge();
@@ -1018,7 +1517,7 @@ function openSettingsModal() {
             background: '#111827',
             color: '#f8fafc',
             title: 'Ayarlar Kaydedildi',
-            text: visibilityMode === 'public' ? 'Bulut yayını aktif! Oda Kodunuz: ' + roomCode : 'Süre ayarları güncellendi.',
+            text: visibilityMode === 'public' ? 'Bulut yayını aktif! Oda Kodunuz: ' + roomCode : 'Süre, tema ve lig ayarları güncellendi.',
             icon: 'success',
             timer: 1800,
             showConfirmButton: false
@@ -1054,25 +1553,30 @@ function openVarPanel() {
         var checkSubject = selRes.value;
         if (!checkSubject) return;
 
-        playMatchSound('var_check');
-        showVarBanner('checking', 'VAR İNCELEMESİ DEVAM EDİYOR', checkSubject, timeStr, 0);
-
-        matchEvents.unshift({
+        var chkEvt = {
             time: timeStr,
             text: '📺 [' + timeStr + '] VAR İncelemesi Başladı: ' + checkSubject,
             visualId: 'var_chk_' + new Date().getTime(),
-            visualType: 'var_check',
-            varTitle: 'VAR İNCELEMESİ DEVAM EDİYOR',
-            varSubtitle: checkSubject
-        });
+            visualType: 'alert',
+            sound: 'var_check',
+            alertTheme: 'var',
+            alertBadge: 'VAR İNCELEMESİ',
+            alertAnim: 'var',
+            alertTitle: 'VAR İNCELEMESİ DEVAM EDİYOR',
+            alertSubtitle: checkSubject,
+            durationMs: 0
+        };
+
+        matchEvents.unshift(chkEvt);
         renderTimeline();
+        triggerMatchEventBroadcast(chkEvt);
         syncPublicRoomCloud(true);
 
         Swal.fire({
             background: '#111827',
             color: '#f8fafc',
             title: '📺 VAR Monitörü — Hakem Kararı',
-            width: 520,
+            width: 540,
             html:
                 '<div style="font-size:14px; color:#cbd5e1; margin-bottom:12px;">İncelenen Konu: <strong>' + checkSubject + '</strong> (' + timeStr + ')</div>' +
                 '<div style="margin-bottom:12px; text-align:left;">' +
@@ -1083,8 +1587,10 @@ function openVarPanel() {
                     '</select>' +
                 '</div>' +
                 '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
-                    '<button type="button" id="varGoalValidBtn" style="padding:11px; border-radius:10px; background:#10b981; color:#04130d; font-weight:800;">⚽ GOL GEÇERLİ (+1)</button>' +
-                    '<button type="button" id="varOffsideBtn" style="padding:11px; border-radius:10px; background:#f43f5e; color:#ffffff; font-weight:800;">🚫 OFSAYT / GOL İPTAL</button>' +
+                    '<button type="button" id="varGoalKeepBtn" style="padding:11px; border-radius:10px; background:#10b981; color:#04130d; font-weight:800;">⚽ GOL GEÇERLİ (Skor Aynı)</button>' +
+                    '<button type="button" id="varGoalAddBtn" style="padding:11px; border-radius:10px; background:#059669; color:#ffffff; font-weight:800;">⚽ GOL GEÇERLİ (+1 Ekle)</button>' +
+                    '<button type="button" id="varOffsideBtn" style="padding:11px; border-radius:10px; background:#f43f5e; color:#ffffff; font-weight:800;">🚫 GOL İPTAL (-1 Düş)</button>' +
+                    '<button type="button" id="varOffsideNoGoalBtn" style="padding:11px; border-radius:10px; background:#e11d48; color:#ffffff; font-weight:800;">🚫 GOL İPTAL (Skor Aynı)</button>' +
                     '<button type="button" id="varPenaltyBtn" style="padding:11px; border-radius:10px; background:#fbbf24; color:#111827; font-weight:800;">🎯 PENALTI VERİLDİ</button>' +
                     '<button type="button" id="varRedCardBtn" style="padding:11px; border-radius:10px; background:#991b1b; color:#fecaca; font-weight:800;">🟥 KIRMIZI KART</button>' +
                 '</div>',
@@ -1094,8 +1600,10 @@ function openVarPanel() {
             cancelButtonColor: '#334155',
             didOpen: function () {
                 var getSelectedTeam = function () { return document.getElementById('varTargetTeam').value; };
-                document.getElementById('varGoalValidBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'goal_valid'); };
-                document.getElementById('varOffsideBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'offside_cancel'); };
+                document.getElementById('varGoalKeepBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'goal_valid_keep'); };
+                document.getElementById('varGoalAddBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'goal_valid_add'); };
+                document.getElementById('varOffsideBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'offside_deduct'); };
+                document.getElementById('varOffsideNoGoalBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'offside_keep'); };
                 document.getElementById('varPenaltyBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'penalty'); };
                 document.getElementById('varRedCardBtn').onclick = function () { var t = getSelectedTeam(); Swal.close(); applyVarDecision(t, 'red_card'); };
             }
@@ -1107,95 +1615,174 @@ function openVarPanel() {
     });
 }
 
+function rollbackLastGoalForTeam(team) {
+    for (var i = 0; i < matchEvents.length; i++) {
+        var e = matchEvents[i];
+        if (e.goalTeam === team && !e.rolledBack) {
+            e.rolledBack = true;
+            if (e.scorerId) {
+                for (var s = 0; s < players[team].length; s++) {
+                    if (String(players[team][s].id) === String(e.scorerId)) {
+                        for (var k = players[team][s].events.length - 1; k >= 0; k--) {
+                            if (players[team][s].events[k].type === 'gol') {
+                                players[team][s].events.splice(k, 1);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if (e.assistId) {
+                for (var a = 0; a < players[team].length; a++) {
+                    if (String(players[team][a].id) === String(e.assistId)) {
+                        for (var m = players[team][a].events.length - 1; m >= 0; m--) {
+                            if (players[team][a].events[m].type === 'asist') {
+                                players[team][a].events.splice(m, 1);
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            renderPlayers(team);
+            break;
+        }
+    }
+}
+
 function applyVarDecision(team, decisionType) {
     var timeStr = getCurrentTimeString();
     var teamName = getTeamName(team);
     var visualId = 'var_dec_' + new Date().getTime();
+    var evt = null;
 
-    if (decisionType === 'goal_valid') {
-        changeScore(team, 1, false);
-        playMatchSound('goal');
-        var title = 'VAR KARARI: GOL GEÇERLİ! (' + teamName + ')';
-        var sub = 'İnceleme tamamlandı — Gol kararı onaylandı.';
-        showVarBanner('goal', title, sub, timeStr, 7500);
-
-        matchEvents.unshift({
+    if (decisionType === 'goal_valid_keep' || decisionType === 'goal_valid_add') {
+        if (decisionType === 'goal_valid_add') changeScore(team, 1);
+        evt = {
             time: timeStr,
             text: '📺⚽ [' + timeStr + '] VAR KARARI: GOL GEÇERLİ! (' + teamName + ')',
             visualId: visualId,
-            visualType: 'var_decision',
-            varMode: 'goal',
-            varSound: 'goal',
-            varTitle: title,
-            varSubtitle: sub
-        });
-        renderTimeline();
-        syncPublicRoomCloud(true);
-    } else if (decisionType === 'offside_cancel') {
-        playMatchSound('var_cancel');
-        var titleO = 'VAR KARARI: OFSAYT — GOL İPTAL!';
-        var subO = teamName + ' takımının golü ofsayt gerekçesiyle iptal edildi.';
-        showVarBanner('cancel', titleO, subO, timeStr, 7500);
-
-        matchEvents.unshift({
+            visualType: 'alert',
+            sound: 'goal',
+            alertTheme: 'goal',
+            alertBadge: 'VAR KARARI • GOL',
+            alertAnim: 'goal_net',
+            alertTitle: 'GOL GEÇERLİ! (' + teamName + ')',
+            alertSubtitle: 'VAR incelemesi tamamlandı — Gol kararı onaylandı.',
+            durationMs: 7500
+        };
+    } else if (decisionType === 'offside_deduct' || decisionType === 'offside_keep') {
+        if (decisionType === 'offside_deduct') {
+            changeScore(team, -1);
+            rollbackLastGoalForTeam(team);
+        }
+        evt = {
             time: timeStr,
             text: '📺🚫 [' + timeStr + '] VAR KARARI: OFSAYT — Gol İptal Edildi (' + teamName + ')',
             visualId: visualId,
-            visualType: 'var_decision',
-            varMode: 'cancel',
-            varSound: 'var_cancel',
-            varTitle: titleO,
-            varSubtitle: subO
-        });
-        renderTimeline();
-        syncPublicRoomCloud(true);
+            visualType: 'alert',
+            sound: 'var_cancel',
+            alertTheme: 'cancel',
+            alertBadge: 'VAR KARARI • İPTAL',
+            alertAnim: 'var',
+            alertTitle: 'OFSAYT — GOL İPTAL!',
+            alertSubtitle: teamName + ' takımının golü ofsayt gerekçesiyle iptal edildi.',
+            durationMs: 7500
+        };
     } else if (decisionType === 'penalty') {
-        playMatchSound('foul');
-        var titleP = 'VAR KARARI: PENALTI! (' + teamName + ')';
-        var subP = 'VAR incelemesi sonrası ' + teamName + ' lehine penaltı kararı verildi.';
-        showVarBanner('penalty', titleP, subP, timeStr, 7500);
-
-        matchEvents.unshift({
+        evt = {
             time: timeStr,
             text: '📺🎯 [' + timeStr + '] VAR KARARI: PENALTI VERİLDİ (' + teamName + ')',
             visualId: visualId,
-            visualType: 'var_decision',
-            varMode: 'penalty',
-            varSound: 'foul',
-            varTitle: titleP,
-            varSubtitle: subP
-        });
-        renderTimeline();
-        syncPublicRoomCloud(true);
+            visualType: 'alert',
+            sound: 'foul',
+            alertTheme: 'penalty',
+            alertBadge: 'VAR KARARI • PENALTI',
+            alertAnim: 'penalty',
+            alertTitle: 'PENALTI! (' + teamName + ')',
+            alertSubtitle: 'VAR incelemesi sonrası ' + teamName + ' lehine penaltı verildi.',
+            durationMs: 7500
+        };
     } else if (decisionType === 'red_card') {
-        playMatchSound('red_card');
-        var titleR = 'VAR KARARI: KIRMIZI KART! (' + teamName + ')';
-        var subR = 'VAR incelemesi sonrası ' + teamName + ' oyuncusuna kırmızı kart!';
-        showVarBanner('cancel', titleR, subR, timeStr, 7500);
+        var activePlayers = getActiveStarters(team);
+        var playerOpts = { 'none': 'Oyuncu Seçmeden Kırmızı Kart İşle' };
+        for (var i = 0; i < activePlayers.length; i++) {
+            playerOpts[activePlayers[i].id] = '#' + activePlayers[i].number + ' ' + activePlayers[i].name;
+        }
 
-        matchEvents.unshift({
-            time: timeStr,
-            text: '📺🟥 [' + timeStr + '] VAR KARARI: KIRMIZI KART (' + teamName + ')',
-            visualId: visualId,
-            visualType: 'var_decision',
-            varMode: 'cancel',
-            varSound: 'red_card',
-            varTitle: titleR,
-            varSubtitle: subR
+        Swal.fire({
+            background: '#111827',
+            color: '#f8fafc',
+            title: '🟥 VAR Kırmızı Kart — Oyuncu Seçin',
+            text: teamName + ' takımından ihraç edilecek oyuncuyu seçin:',
+            input: 'select',
+            inputOptions: playerOpts,
+            showCancelButton: false,
+            confirmButtonText: 'Kırmızı Kartı Göster & İhraç Et',
+            confirmButtonColor: '#f43f5e'
+        }).then(function (pRes) {
+            var chosenId = pRes.value;
+            var targetPlayer = null;
+            if (chosenId && chosenId !== 'none') {
+                for (var j = 0; j < activePlayers.length; j++) {
+                    if (String(activePlayers[j].id) === String(chosenId)) {
+                        targetPlayer = activePlayers[j];
+                        break;
+                    }
+                }
+            }
+
+            if (targetPlayer) {
+                sendOffPlayerWithRedCard(team, targetPlayer, 'VAR İncelemesi Sonrası Direkt Kırmızı Kart!');
+            } else {
+                var fallbackEvt = {
+                    time: timeStr,
+                    text: '📺🟥 [' + timeStr + '] VAR KARARI: KIRMIZI KART (' + teamName + ')',
+                    visualId: visualId,
+                    visualType: 'alert',
+                    sound: 'red_card',
+                    alertTheme: 'cancel',
+                    alertBadge: 'VAR KARARI • KIRMIZI KART',
+                    alertAnim: 'red_card',
+                    alertTitle: 'KIRMIZI KART! (' + teamName + ')',
+                    alertSubtitle: 'VAR incelemesi sonrası ' + teamName + ' kırmızı kart gördü!',
+                    durationMs: 7500
+                };
+                matchEvents.unshift(fallbackEvt);
+                renderTimeline();
+                triggerMatchEventBroadcast(fallbackEvt);
+                syncPublicRoomCloud(true);
+            }
         });
+        return;
+    }
+
+    if (evt) {
+        matchEvents.unshift(evt);
         renderTimeline();
+        triggerMatchEventBroadcast(evt);
         syncPublicRoomCloud(true);
     }
 }
 
 function blowRefereeWhistle() {
-    playMatchSound('foul');
     var timeStr = getCurrentTimeString();
-    matchEvents.unshift({
+    var evt = {
         time: timeStr,
-        text: '📣 [' + timeStr + '] Faul Düdüğü Çalındı'
-    });
+        text: '📣 [' + timeStr + '] Faul Düdüğü Çalındı',
+        visualId: 'foul_' + new Date().getTime(),
+        visualType: 'alert',
+        sound: 'foul',
+        alertTheme: 'yellow',
+        alertBadge: 'HAKEM KARARI',
+        alertAnim: 'whistle',
+        alertTitle: 'FAUL DÜDÜĞÜ',
+        alertSubtitle: 'Hakem oyunu durdurdu, serbest vuruş kullanılacak.',
+        durationMs: 5000
+    };
+    matchEvents.unshift(evt);
     renderTimeline();
+    triggerMatchEventBroadcast(evt);
     syncPublicRoomCloud(true);
 }
 
@@ -1217,12 +1804,23 @@ function addStoppageTime() {
             stoppageMinutes = parseInt(res.value, 10) || 0;
             renderTimerNumbers();
             if (stoppageMinutes > 0) {
-                playMatchSound('stoppage');
-                matchEvents.unshift({
-                    time: getCurrentTimeString(),
-                    text: '⏱️ Maçın sonuna +' + stoppageMinutes + ' dakika duraklama süresi eklendi.'
-                });
+                var timeStr = getCurrentTimeString();
+                var evt = {
+                    time: timeStr,
+                    text: '⏱️ [' + timeStr + '] Maçın sonuna +' + stoppageMinutes + ' dakika duraklama süresi eklendi.',
+                    visualId: 'stp_' + new Date().getTime(),
+                    visualType: 'alert',
+                    sound: 'stoppage',
+                    alertTheme: 'info',
+                    alertBadge: '4. HAKEM TABELASI',
+                    alertAnim: 'stoppage',
+                    alertTitle: '+' + stoppageMinutes + ' DAKİKA İLAVE SÜRE',
+                    alertSubtitle: 'Maçın sonuna en az ' + stoppageMinutes + ' dakika eklendi.',
+                    durationMs: 6500
+                };
+                matchEvents.unshift(evt);
                 renderTimeline();
+                triggerMatchEventBroadcast(evt);
             }
             syncPublicRoomCloud(true);
         }
@@ -1260,15 +1858,28 @@ function setPeriod() {
         lastSyncedWholeSecond = Math.floor(totalSeconds);
         lastFrameTime = new Date().getTime();
 
-        document.getElementById('periodDisplay').textContent = getPeriodName(currentPeriod);
+        var pName = getPeriodName(currentPeriod);
+        document.getElementById('periodDisplay').textContent = pName;
         renderTimerNumbers();
-        playMatchSound('period_start');
 
-        matchEvents.unshift({
-            time: getCurrentTimeString(),
-            text: '🚩 --- ' + getPeriodName(currentPeriod) + ' Başladı ---'
-        });
+        var timeStr = getCurrentTimeString();
+        var evt = {
+            time: timeStr,
+            text: '🚩 [' + timeStr + '] --- ' + pName + ' Başladı ---',
+            visualId: 'per_' + new Date().getTime(),
+            visualType: 'alert',
+            sound: 'period_start',
+            alertTheme: 'info',
+            alertBadge: 'DEVRE BAŞLANGICI',
+            alertAnim: 'period',
+            alertTitle: pName.toUpperCase() + ' BAŞLADI',
+            alertSubtitle: 'Hakemin düdüğüyle oyun yeniden hareketlendi.',
+            durationMs: 6000
+        };
+
+        matchEvents.unshift(evt);
         renderTimeline();
+        triggerMatchEventBroadcast(evt);
         syncPublicRoomCloud(true);
     });
 }
@@ -1332,6 +1943,9 @@ function selectRealTeam(team) {
                 role: j < 11 ? 'starter' : 'bench',
                 subbedInTime: '',
                 subbedOutTime: '',
+                sentOff: false,
+                sentOffTime: '',
+                injured: false,
                 events: []
             });
         }
@@ -1352,21 +1966,25 @@ function getCurrentMinuteLabel() {
     return (Math.floor(Math.floor(totalSeconds) / 60) + 1) + "'";
 }
 
-function changeScore(team, amount, playGoalAudio) {
+function flashScoreElement(team) {
+    var el = document.getElementById('score' + team);
+    el.classList.add('score-flash');
+    setTimeout(function () { el.classList.remove('score-flash'); }, 1500);
+}
+
+function changeScore(team, amount) {
     var scoreElement = document.getElementById('score' + team);
     var score = parseInt(scoreElement.textContent, 10) + amount;
     if (score < 0) score = 0;
     scoreElement.textContent = score;
-    if (amount > 0 && playGoalAudio) playMatchSound('goal');
+    if (amount > 0) flashScoreElement(team);
     syncPublicRoomCloud(true);
 }
 
 function addPlayer(team) {
-    var starterCount = 0;
-    for (var i = 0; i < players[team].length; i++) {
-        if (players[team][i].role === 'starter') starterCount++;
-    }
-    var defaultRole = starterCount < 11 ? 'starter' : 'bench';
+    var activeCount = getActiveStarters(team).length;
+    var maxAllowed = getMaxAllowedOnPitch(team);
+    var defaultRole = activeCount < maxAllowed ? 'starter' : 'bench';
 
     Swal.fire({
         background: '#111827',
@@ -1376,7 +1994,10 @@ function addPlayer(team) {
             '<div class="settings-form">' +
                 '<div class="settings-group"><label>Forma Numarası</label><input id="swal-input1" class="settings-input" placeholder="Ör: 10"></div>' +
                 '<div class="settings-group"><label>Oyuncu Adı Soyadı</label><input id="swal-input2" class="settings-input" placeholder="Ör: Arda Güler"></div>' +
-                '<div class="settings-group" style="margin-bottom:0;"><label>Kadro Konumu</label><select id="swal-input3" class="settings-select"><option value="starter"' + (defaultRole === 'starter' ? ' selected' : '') + '>İlk 11 (Sahada)</option><option value="bench"' + (defaultRole === 'bench' ? ' selected' : '') + '>Yedek Kulübesi</option></select></div>' +
+                '<div class="settings-group" style="margin-bottom:0;"><label>Kadro Konumu</label><select id="swal-input3" class="settings-select">' +
+                    (activeCount < maxAllowed ? '<option value="starter"' + (defaultRole === 'starter' ? ' selected' : '') + '>İlk 11 (Sahada)</option>' : '') +
+                    '<option value="bench"' + (defaultRole === 'bench' ? ' selected' : '') + '>Yedek Kulübesi</option>' +
+                '</select></div>' +
             '</div>',
         showCancelButton: true,
         confirmButtonText: 'Ekle',
@@ -1402,6 +2023,9 @@ function addPlayer(team) {
             role: res.value.role,
             subbedInTime: '',
             subbedOutTime: '',
+            sentOff: false,
+            sentOffTime: '',
+            injured: false,
             events: []
         });
         renderPlayers(team);
@@ -1410,28 +2034,29 @@ function addPlayer(team) {
 
 function createPlayerListItem(team, player) {
     var li = document.createElement('li');
-    var isInjured = false;
-    var goals = 0, assists = 0, yellowCards = 0, redCards = 0;
+    var redCarded = isPlayerRedCarded(player);
+    var isInjured = Boolean(player.injured);
+    var goals = 0, assists = 0, yellowCards = 0;
 
     for (var i = 0; i < player.events.length; i++) {
         var t = player.events[i].type;
-        if (t === 'sakatlik') isInjured = true;
-        else if (t === 'gol') goals++;
+        if (t === 'gol') goals++;
         else if (t === 'asist') assists++;
         else if (t === 'sari') yellowCards++;
-        else if (t === 'kirmizi') redCards++;
     }
 
-    li.className = 'player-item' + (player.subbedOutTime ? ' subbed-out' : '') + (isInjured ? ' injured-player' : '');
+    li.className = 'player-item'
+        + (player.subbedOutTime || redCarded ? ' subbed-out' : '')
+        + (isInjured || redCarded ? ' injured-player' : '');
 
     var statsHtml = '';
+    if (redCarded) statsHtml += '<span class="sub-tag-out">🟥 İHRAÇ ' + (player.sentOffTime || '') + '</span>';
     if (player.subbedInTime) statsHtml += '<span class="sub-tag-in">⬆️' + player.subbedInTime + '</span>';
-    if (player.subbedOutTime) statsHtml += '<span class="sub-tag-out">⬇️' + player.subbedOutTime + '</span>';
+    if (player.subbedOutTime && !redCarded) statsHtml += '<span class="sub-tag-out">⬇️' + player.subbedOutTime + '</span>';
     if (goals > 0) statsHtml += '⚽ ' + goals + ' ';
     if (assists > 0) statsHtml += '🅰️ ' + assists + ' ';
     if (yellowCards > 0) statsHtml += '🟨 ' + yellowCards + ' ';
-    if (redCards > 0) statsHtml += '🟥 ';
-    if (isInjured) statsHtml += '🚑 ';
+    if (isInjured && !redCarded) statsHtml += '🚑 ';
 
     li.innerHTML = '<span><strong>#' + player.number + '</strong> ' + player.name + '</span><span class="player-stats">' + statsHtml + '</span>';
     li.onclick = function () { openPlayerMenu(team, player); };
@@ -1450,38 +2075,54 @@ function renderPlayers(team) {
     var starters = [];
     var bench = [];
     for (var i = 0; i < players[team].length; i++) {
-        if (players[team][i].role === 'starter') starters.push(players[team][i]);
-        else bench.push(players[team][i]);
+        var p = players[team][i];
+        if (p.role === 'starter' && !isPlayerRedCarded(p)) starters.push(p);
+        else bench.push(p);
     }
 
-    starterCountEl.textContent = starters.length + '/11';
+    var maxAllowed = getMaxAllowedOnPitch(team);
+    starterCountEl.textContent = starters.length + '/' + maxAllowed;
     benchCountEl.textContent = String(bench.length);
 
     if (starters.length === 0) {
-        starterListEl.innerHTML = '<li class="player-empty-note">Henüz İlk 11 oyuncusu eklenmedi.</li>';
+        starterListEl.innerHTML = '<li class="player-empty-note">Sahada aktif oyuncu yok.</li>';
     } else {
         for (var s = 0; s < starters.length; s++) starterListEl.appendChild(createPlayerListItem(team, starters[s]));
     }
 
     if (bench.length === 0) {
-        benchListEl.innerHTML = '<li class="player-empty-note">Yedek oyuncu yok.</li>';
+        benchListEl.innerHTML = '<li class="player-empty-note">Yedek / İhraç oyuncu yok.</li>';
     } else {
         for (var b = 0; b < bench.length; b++) benchListEl.appendChild(createPlayerListItem(team, bench[b]));
     }
 }
 
-function logEvent(team, player, eventType, icon, textLabel) {
+function logEvent(team, player, eventType, icon, textLabel, alertConfig) {
     var timeStr = getCurrentTimeString();
     var teamName = getTeamName(team);
 
     player.events.push({ type: eventType, time: timeStr });
-    matchEvents.unshift({
+    var evt = {
         time: timeStr,
         text: icon + ' [' + timeStr + '] ' + player.name + ' (#' + player.number + ') - ' + textLabel + ' (' + teamName + ')'
-    });
+    };
 
+    if (alertConfig) {
+        evt.visualId = eventType + '_' + new Date().getTime() + '_' + Math.floor(Math.random() * 999);
+        evt.visualType = 'alert';
+        evt.sound = alertConfig.sound;
+        evt.alertTheme = alertConfig.theme;
+        evt.alertBadge = alertConfig.badge;
+        evt.alertAnim = alertConfig.anim;
+        evt.alertTitle = alertConfig.title;
+        evt.alertSubtitle = alertConfig.subtitle;
+        evt.durationMs = alertConfig.durationMs || 7000;
+    }
+
+    matchEvents.unshift(evt);
     renderPlayers(team);
     renderTimeline();
+    if (alertConfig) triggerMatchEventBroadcast(evt);
     syncPublicRoomCloud(true);
 }
 
@@ -1498,15 +2139,104 @@ function renderTimeline() {
     timelineList.innerHTML = html;
 }
 
-function makeSubstitution(team, outgoingPlayer) {
-    var availableBench = [];
-    for (var i = 0; i < players[team].length; i++) {
-        var p = players[team][i];
-        if (p.role === 'bench' && !p.subbedOutTime) availableBench.push(p);
+// ==========================================
+// GOL + ASİST SEÇİM AKIŞI (ASİST YOK DAHİL)
+// ==========================================
+function handleGoalWithAssistFlow(team, scorerPlayer) {
+    if (isPlayerRedCarded(scorerPlayer) || scorerPlayer.role !== 'starter') return;
+
+    var assistOptions = { 'none': '❌ Asist Yok (Bireysel Gol)' };
+    var activeTeamPlayers = getActiveStarters(team);
+    for (var i = 0; i < activeTeamPlayers.length; i++) {
+        var p = activeTeamPlayers[i];
+        if (String(p.id) !== String(scorerPlayer.id)) {
+            assistOptions[p.id] = '🅰️ #' + p.number + ' ' + p.name;
+        }
     }
 
+    Swal.fire({
+        background: '#111827',
+        color: '#f8fafc',
+        title: '⚽ GOL! (' + scorerPlayer.name + ')',
+        text: 'Asisti yapan oyuncuyu seçin:',
+        input: 'select',
+        inputOptions: assistOptions,
+        inputValue: 'none',
+        showCancelButton: true,
+        confirmButtonText: 'Golü Onayla',
+        cancelButtonText: 'İptal',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#334155'
+    }).then(function (res) {
+        if (!res.value) return;
+        var selectedAssistId = res.value;
+        var assistPlayer = null;
+
+        if (selectedAssistId !== 'none') {
+            for (var j = 0; j < activeTeamPlayers.length; j++) {
+                if (String(activeTeamPlayers[j].id) === String(selectedAssistId)) {
+                    assistPlayer = activeTeamPlayers[j];
+                    break;
+                }
+            }
+        }
+
+        var timeStr = getCurrentTimeString();
+        var teamName = getTeamName(team);
+
+        scorerPlayer.events.push({ type: 'gol', time: timeStr });
+        if (assistPlayer) {
+            assistPlayer.events.push({ type: 'asist', time: timeStr });
+        }
+
+        var timelineMsg = assistPlayer
+            ? '⚽ [' + timeStr + '] GOOOL! ' + scorerPlayer.name + ' (#' + scorerPlayer.number + ') • 🅰️ Asist: ' + assistPlayer.name + ' (#' + assistPlayer.number + ') (' + teamName + ')'
+            : '⚽ [' + timeStr + '] GOOOL! ' + scorerPlayer.name + ' (#' + scorerPlayer.number + ') (' + teamName + ')';
+
+        var subMsg = assistPlayer
+            ? 'Gol: #' + scorerPlayer.number + ' ' + scorerPlayer.name + ' • Asist: #' + assistPlayer.number + ' ' + assistPlayer.name
+            : 'Gol: #' + scorerPlayer.number + ' ' + scorerPlayer.name + ' (Asist Yok)';
+
+        var goalEvt = {
+            time: timeStr,
+            text: timelineMsg,
+            goalTeam: team,
+            scorerId: scorerPlayer.id,
+            assistId: assistPlayer ? assistPlayer.id : null,
+            visualId: 'goal_' + new Date().getTime(),
+            visualType: 'alert',
+            sound: 'goal',
+            alertTheme: 'goal',
+            alertBadge: 'GOOOOOL! • ' + teamName.toUpperCase(),
+            alertAnim: 'goal_net',
+            alertTitle: 'GOOOOL! (' + teamName + ')',
+            alertSubtitle: subMsg,
+            durationMs: 7500
+        };
+
+        matchEvents.unshift(goalEvt);
+        renderPlayers(team);
+        renderTimeline();
+        changeScore(team, 1);
+        triggerMatchEventBroadcast(goalEvt);
+        syncPublicRoomCloud(true);
+    });
+}
+
+function makeSubstitution(team, outgoingPlayer) {
+    if (isPlayerRedCarded(outgoingPlayer) || outgoingPlayer.role !== 'starter') return;
+
+    var availableBench = getEligibleBench(team);
+
     if (availableBench.length === 0) {
-        Swal.fire({ background: '#111827', color: '#f8fafc', title: 'Uygun Yedek Yok', icon: 'info', confirmButtonColor: '#38bdf8' });
+        Swal.fire({
+            background: '#111827',
+            color: '#f8fafc',
+            title: 'Uygun Yedek Yok',
+            text: 'Oyuna girebilecek (daha önce çıkmamış ve kırmızı kart görmemiş) yedek oyuncu kalmadı.',
+            icon: 'info',
+            confirmButtonColor: '#38bdf8'
+        });
         return;
     }
 
@@ -1547,34 +2277,46 @@ function makeSubstitution(team, outgoingPlayer) {
 
         outgoingPlayer.role = 'bench';
         outgoingPlayer.subbedOutTime = minuteMark;
+        outgoingPlayer.injured = false;
 
         incomingPlayer.role = 'starter';
         incomingPlayer.subbedInTime = minuteMark;
 
-        playMatchSound('sub');
-        showFourthOfficialBoard(teamName, incomingPlayer.number, incomingPlayer.name, outgoingPlayer.number, outgoingPlayer.name);
-
-        matchEvents.unshift({
+        var subEvt = {
             time: timeStr,
             text: '🔄 [' + timeStr + '] Oyuncu Değişikliği (' + teamName + '): ⬆️ #' + incomingPlayer.number + ' ' + incomingPlayer.name + ' ⇄ ⬇️ #' + outgoingPlayer.number + ' ' + outgoingPlayer.name,
             visualId: 'sub_' + new Date().getTime(),
             visualType: 'sub',
+            sound: 'sub',
             teamName: teamName,
             inNum: incomingPlayer.number,
             inName: incomingPlayer.name,
             outNum: outgoingPlayer.number,
             outName: outgoingPlayer.name
-        });
+        };
 
+        matchEvents.unshift(subEvt);
         renderPlayers(team);
         renderTimeline();
+        triggerMatchEventBroadcast(subEvt);
         syncPublicRoomCloud(true);
     });
 }
 
 function handlePlayerInjury(team, player) {
-    playMatchSound('injury');
-    logEvent(team, player, 'sakatlik', '🚑', 'Sakatlandı');
+    if (isPlayerRedCarded(player) || player.role !== 'starter') return;
+    var teamName = getTeamName(team);
+    player.injured = true;
+
+    logEvent(team, player, 'sakatlik', '🚑', 'Sakatlandı', {
+        sound: 'injury',
+        theme: 'cancel',
+        badge: 'SAĞLIK EKİBİ SAHADA',
+        anim: 'injury',
+        title: 'SAKATLIK! (' + teamName + ')',
+        subtitle: '#' + player.number + ' ' + player.name + ' sakatlık geçiriyor.',
+        durationMs: 6500
+    });
 
     Swal.fire({
         background: '#111827',
@@ -1584,35 +2326,80 @@ function handlePlayerInjury(team, player) {
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: '🔄 Oyuncu Değiştir',
-        cancelButtonText: 'Oyuna Devam Ediyor',
+        cancelButtonText: 'Tedavi Oldu / Devam Ediyor',
         confirmButtonColor: '#a855f7',
         cancelButtonColor: '#334155'
     }).then(function (res) {
-        if (res.isConfirmed) makeSubstitution(team, player);
+        if (res.isConfirmed) {
+            makeSubstitution(team, player);
+        } else {
+            player.injured = false;
+            renderPlayers(team);
+        }
     });
 }
 
 function openPlayerMenu(team, player) {
     var currentTime = getCurrentTimeString();
+    var teamName = getTeamName(team);
+
+    if (isPlayerRedCarded(player)) {
+        Swal.fire({
+            background: '#111827',
+            color: '#f8fafc',
+            title: '🟥 #' + player.number + ' ' + player.name + ' (İHRAÇ EDİLDİ)',
+            text: 'Bu oyuncu kırmızı kart görerek oyundan ihraç edildi. Tekrar sahaya alınamaz ve yerine oyuncu sokulamaz.',
+            icon: 'error',
+            confirmButtonText: 'Tamam',
+            confirmButtonColor: '#f43f5e'
+        });
+        return;
+    }
 
     if (player.role === 'bench') {
+        if (player.subbedOutTime) {
+            Swal.fire({
+                background: '#111827',
+                color: '#f8fafc',
+                title: '⬇️ #' + player.number + ' ' + player.name + ' (Oyundan Çıktı)',
+                text: 'Bu oyuncu ' + player.subbedOutTime + ' dakikasında oyundan çıktı. Futbol kuralları gereği tekrar oyuna giremez.',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: '🟨/🟥 Kulübede Kart İşlemi',
+                cancelButtonText: 'Kapat',
+                confirmButtonColor: '#fbbf24',
+                cancelButtonColor: '#334155'
+            }).then(function (res) {
+                if (res.isConfirmed) openCardMenu(team, player);
+            });
+            return;
+        }
+
+        var currentOnPitch = getActiveStarters(team).length;
+        var maxAllowed = getMaxAllowedOnPitch(team);
+        var canEnterDirectly = currentOnPitch < maxAllowed;
+
         Swal.fire({
             background: '#111827',
             color: '#f8fafc',
             title: '#' + player.number + ' ' + player.name + ' (Yedek)',
-            text: 'Süre: ' + currentTime,
+            text: canEnterDirectly
+                ? 'Sahada boş yer var (' + currentOnPitch + '/' + maxAllowed + '). Oyuncuyu sahaya alabilirsiniz.'
+                : 'Sahada şu an ' + currentOnPitch + '/' + maxAllowed + ' oyuncu var. Bu yedeği sokmak için sahadaki bir oyuncuya tıklayıp "Oyuncu Değiştir" seçin.',
             showCancelButton: true,
             showDenyButton: true,
+            showConfirmButton: canEnterDirectly,
             confirmButtonText: '👕 İlk 11\'e Al',
-            denyButtonText: '🟨/🟥 Kart İşlemi',
-            cancelButtonText: 'İptal',
+            denyButtonText: '🟨/🟥 Kulübede Kart İşlemi',
+            cancelButtonText: 'Kapat',
             confirmButtonColor: '#10b981',
             denyButtonColor: '#fbbf24',
             cancelButtonColor: '#334155'
         }).then(function (result) {
-            if (result.isConfirmed) {
+            if (result.isConfirmed && canEnterDirectly) {
                 player.role = 'starter';
                 renderPlayers(team);
+                syncPublicRoomCloud(true);
             } else if (result.isDenied) {
                 openCardMenu(team, player);
             }
@@ -1623,12 +2410,11 @@ function openPlayerMenu(team, player) {
     Swal.fire({
         background: '#111827',
         color: '#f8fafc',
-        title: '#' + player.number + ' ' + player.name + ' (İlk 11)',
+        title: '#' + player.number + ' ' + player.name + ' (Sahada)',
         html:
             '<div style="font-size:14px; color:#cbd5e1; margin-bottom:14px;">Süre: <strong>' + currentTime + '</strong> — Yapılacak işlemi seçin:</div>' +
             '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
-                '<button type="button" id="actGoalBtn" style="padding:10px; border-radius:10px; background:#10b981; color:#04130d; font-weight:800;">⚽ Gol Ekle</button>' +
-                '<button type="button" id="actAssistBtn" style="padding:10px; border-radius:10px; background:#38bdf8; color:#04130d; font-weight:800;">🅰️ Asist Ekle</button>' +
+                '<button type="button" id="actGoalBtn" style="grid-column:span 2; padding:12px; border-radius:10px; background:#10b981; color:#04130d; font-weight:800; font-size:15px;">⚽ Gol Ekle (Asist Seçimli)</button>' +
                 '<button type="button" id="actSubBtn" style="padding:10px; border-radius:10px; background:#a855f7; color:#ffffff; font-weight:700;">🔄 Oyuncu Değiştir</button>' +
                 '<button type="button" id="actCardBtn" style="padding:10px; border-radius:10px; background:#fbbf24; color:#111827; font-weight:700;">🟨/🟥 Kart İşlemi</button>' +
                 '<button type="button" id="actInjuryBtn" style="padding:10px; border-radius:10px; background:#f43f5e; color:#ffffff; font-weight:700;">🚑 Sakatlanma</button>' +
@@ -1639,30 +2425,83 @@ function openPlayerMenu(team, player) {
         cancelButtonText: 'Kapat',
         cancelButtonColor: '#334155',
         didOpen: function () {
-            document.getElementById('actGoalBtn').onclick = function () { Swal.close(); playMatchSound('goal'); logEvent(team, player, 'gol', '⚽', 'GOL!'); changeScore(team, 1, false); };
-            document.getElementById('actAssistBtn').onclick = function () { Swal.close(); playMatchSound('assist'); logEvent(team, player, 'asist', '🅰️', 'Asist'); };
+            document.getElementById('actGoalBtn').onclick = function () { Swal.close(); handleGoalWithAssistFlow(team, player); };
             document.getElementById('actSubBtn').onclick = function () { Swal.close(); makeSubstitution(team, player); };
             document.getElementById('actCardBtn').onclick = function () { Swal.close(); openCardMenu(team, player); };
             document.getElementById('actInjuryBtn').onclick = function () { Swal.close(); handlePlayerInjury(team, player); };
-            document.getElementById('actFoulBtn').onclick = function () { Swal.close(); playMatchSound('foul'); logEvent(team, player, 'faul', '📣', 'Faul'); };
+            document.getElementById('actFoulBtn').onclick = function () {
+                Swal.close();
+                logEvent(team, player, 'faul', '📣', 'Faul', {
+                    sound: 'foul',
+                    theme: 'yellow',
+                    badge: 'FAUL DÜDÜĞÜ',
+                    anim: 'whistle',
+                    title: 'FAUL! (' + teamName + ')',
+                    subtitle: '#' + player.number + ' ' + player.name + ' faul yaptı.',
+                    durationMs: 5500
+                });
+            };
         }
     });
 }
 
+// ==========================================
+// KIRMIZI KART İHRAÇ VE TAKIMI 1 KİŞİ EKSİLTME
+// ==========================================
+function sendOffPlayerWithRedCard(team, player, reasonText, isSecondYellow) {
+    var timeStr = getCurrentTimeString();
+    var minuteMark = getCurrentMinuteLabel();
+    var teamName = getTeamName(team);
+
+    if (isSecondYellow) {
+        player.events.push({ type: 'sari', time: timeStr });
+    }
+    player.events.push({ type: 'kirmizi', time: timeStr });
+    player.sentOff = true;
+    player.sentOffTime = minuteMark;
+    player.role = 'bench';
+    player.injured = false;
+
+    var remainingPlayers = getMaxAllowedOnPitch(team);
+
+    var evt = {
+        time: timeStr,
+        text: '🟥 [' + timeStr + '] ' + player.name + ' (#' + player.number + ') - ' + reasonText + ' (' + teamName + ' ' + remainingPlayers + ' kişi kaldı!)',
+        visualId: 'red_' + new Date().getTime() + '_' + Math.floor(Math.random() * 999),
+        visualType: 'alert',
+        sound: isSecondYellow ? 'second_yellow' : 'red_card',
+        alertTheme: 'cancel',
+        alertBadge: isSecondYellow ? '2. SARI → KIRMIZI KART' : 'KIRMIZI KART • İHRAÇ',
+        alertAnim: 'red_card',
+        alertTitle: 'KIRMIZI KART! (' + teamName + ')',
+        alertSubtitle: '#' + player.number + ' ' + player.name + ' oyundan atıldı! (' + teamName + ' ' + remainingPlayers + ' kişi)',
+        durationMs: 8000
+    };
+
+    matchEvents.unshift(evt);
+    renderPlayers(team);
+    renderTimeline();
+    triggerMatchEventBroadcast(evt);
+    syncPublicRoomCloud(true);
+}
+
 function openCardMenu(team, player) {
+    if (isPlayerRedCarded(player)) return;
+
     var existingYellows = 0;
     for (var i = 0; i < player.events.length; i++) {
         if (player.events[i].type === 'sari') existingYellows++;
     }
+    var teamName = getTeamName(team);
 
     Swal.fire({
         background: '#111827',
         color: '#f8fafc',
-        title: 'Kart Türü Seçin',
+        title: 'Kart Türü Seçin (#' + player.number + ' ' + player.name + ')',
         showCancelButton: true,
         showDenyButton: true,
-        confirmButtonText: existingYellows >= 1 ? '🟨🟥 İkinci Sarıdan Kırmızı' : '🟨 Sarı Kart',
-        denyButtonText: '🟥 Direkt Kırmızı Kart',
+        confirmButtonText: existingYellows >= 1 ? '🟨🟥 İkinci Sarıdan Kırmızı (İhraç)' : '🟨 Sarı Kart',
+        denyButtonText: '🟥 Direkt Kırmızı Kart (İhraç)',
         cancelButtonText: 'İptal',
         confirmButtonColor: existingYellows >= 1 ? '#f97316' : '#fbbf24',
         denyButtonColor: '#f43f5e',
@@ -1670,16 +2509,20 @@ function openCardMenu(team, player) {
     }).then(function (cardResult) {
         if (cardResult.isConfirmed) {
             if (existingYellows >= 1) {
-                playMatchSound('second_yellow');
-                logEvent(team, player, 'sari', '🟨', '2. Sarı Kart');
-                logEvent(team, player, 'kirmizi', '🟥', 'Çift Sarıdan Kırmızı Kart!');
+                sendOffPlayerWithRedCard(team, player, 'Çift Sarıdan Kırmızı Kart!', true);
             } else {
-                playMatchSound('yellow_card');
-                logEvent(team, player, 'sari', '🟨', 'Sarı Kart');
+                logEvent(team, player, 'sari', '🟨', 'Sarı Kart', {
+                    sound: 'yellow_card',
+                    theme: 'yellow',
+                    badge: 'SARI KART • ' + teamName.toUpperCase(),
+                    anim: 'yellow_card',
+                    title: 'SARI KART! (' + teamName + ')',
+                    subtitle: '#' + player.number + ' ' + player.name + ' sarı kart gördü.',
+                    durationMs: 6500
+                });
             }
         } else if (cardResult.isDenied) {
-            playMatchSound('red_card');
-            logEvent(team, player, 'kirmizi', '🟥', 'Kırmızı Kart');
+            sendOffPlayerWithRedCard(team, player, 'Direkt Kırmızı Kart!', false);
         }
     });
 }
@@ -1758,9 +2601,11 @@ function toggleFullScreen() {
 
 if (isViewerMode) {
     document.body.classList.add('viewer-mode');
+    applyThemeAndLeagueUI();
     updateRoomBadge();
     initViewerMode(joinedRoomCode);
 } else {
+    applyThemeAndLeagueUI();
     updateDurationSummaryDisplay();
     updateTeamLogosDisplay();
     updateRoomBadge();

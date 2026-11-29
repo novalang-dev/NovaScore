@@ -6,7 +6,6 @@
     <title>Spor Seçimi - Nova Score</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-main: #090d16;
@@ -36,13 +35,18 @@
 
         body {
             font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-            background:
+            background: #090d16;
+            background-image:
                 radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.11), transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.09), transparent 45%),
-                var(--bg-main);
-            color: var(--text-primary);
+                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.09), transparent 45%);
+            color: #f8fafc;
             min-height: 100vh;
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -ms-flex-direction: column;
             flex-direction: column;
             line-height: 1.5;
         }
@@ -52,49 +56,56 @@
             max-width: 980px;
             margin: 0 auto;
             padding: 32px 20px 28px;
+            -webkit-box-flex: 1;
+            -ms-flex: 1;
             flex: 1;
         }
 
         .top-bar {
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 12px;
             margin-bottom: 28px;
+            -ms-flex-wrap: wrap;
             flex-wrap: wrap;
         }
 
         .back-link {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
             padding: 8px 14px;
             border-radius: 10px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
             text-decoration: none;
             font-size: 0.88rem;
             font-weight: 600;
-            transition: all 0.2s ease;
+            margin-bottom: 8px;
         }
 
         .back-link:hover {
-            color: var(--text-primary);
-            border-color: var(--border-accent);
+            color: #f8fafc;
+            border-color: rgba(56, 189, 248, 0.45);
         }
 
         .brand-badge {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
             padding: 7px 14px;
             border-radius: 999px;
-            background: var(--accent-glow);
+            background: rgba(56, 189, 248, 0.16);
             border: 1px solid rgba(56, 189, 248, 0.25);
-            color: var(--accent);
+            color: #38bdf8;
             font-size: 0.85rem;
             font-weight: 600;
+            margin-bottom: 8px;
         }
 
         .page-header {
@@ -103,45 +114,64 @@
         }
 
         .page-header h1 {
-            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-size: 2.1rem;
             font-weight: 800;
             margin-bottom: 8px;
         }
 
         .page-header p {
-            color: var(--text-secondary);
+            color: #94a3b8;
             font-size: 0.98rem;
         }
 
         .join-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 18px;
             padding: 18px 20px;
             margin-bottom: 26px;
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 14px;
+            -ms-flex-wrap: wrap;
             flex-wrap: wrap;
         }
 
         .join-label {
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
-            gap: 12px;
+            margin-bottom: 8px;
         }
 
         .join-icon {
             width: 42px;
             height: 42px;
             border-radius: 12px;
-            background: var(--accent-glow);
+            background: rgba(56, 189, 248, 0.16);
             border: 1px solid rgba(56, 189, 248, 0.25);
-            color: var(--accent);
-            display: grid;
-            place-items: center;
-            font-size: 1.05rem;
+            color: #38bdf8;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-right: 12px;
+            -ms-flex-negative: 0;
             flex-shrink: 0;
         }
 
@@ -152,47 +182,51 @@
 
         .join-sub {
             font-size: 0.84rem;
-            color: var(--text-secondary);
+            color: #94a3b8;
         }
 
         .join-controls {
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
             align-items: center;
-            gap: 10px;
+            -ms-flex-wrap: wrap;
             flex-wrap: wrap;
         }
 
         .code-input {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            background: #0d1320;
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 10px;
             padding: 10px 14px;
-            color: var(--text-primary);
+            color: #f8fafc;
             font-size: 1rem;
             font-weight: 700;
-            letter-spacing: 0.22em;
+            letter-spacing: 0.2em;
             text-transform: uppercase;
-            width: 155px;
+            width: 165px;
             text-align: center;
             outline: none;
+            margin-right: 10px;
         }
 
         .code-input:focus {
-            border-color: var(--accent);
+            border-color: #38bdf8;
         }
 
         .join-btn {
-            background: var(--accent);
+            background: #38bdf8;
             color: #06101d;
             border: none;
             border-radius: 10px;
-            padding: 10px 16px;
-            font-size: 0.9rem;
+            padding: 11px 18px;
+            font-size: 0.92rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
         }
 
         .sports-grid {
@@ -204,49 +238,51 @@
 
         .sport-card {
             position: relative;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 18px;
             padding: 24px 20px;
             text-align: left;
-            color: var(--text-primary);
+            color: #f8fafc;
             cursor: pointer;
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-orient: vertical;
+            -webkit-box-direction: normal;
+            -ms-flex-direction: column;
             flex-direction: column;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 18px;
-            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
             overflow: hidden;
         }
 
-        .sport-card::before {
-            content: "";
-            position: absolute;
-            inset: 0 0 auto 0;
-            height: 3px;
-            background: var(--sport-color, var(--accent));
-        }
-
         .sport-card:hover {
-            transform: translateY(-4px);
-            background: var(--bg-card-hover);
-            border-color: var(--sport-color, var(--accent));
+            background: #172033;
+            border-color: #38bdf8;
         }
 
-        .sport-card[data-sport="football"] { --sport-color: var(--football); }
-        .sport-card[data-sport="basketball"] { --sport-color: var(--basketball); }
-        .sport-card[data-sport="tennis"] { --sport-color: var(--tennis); }
-        .sport-card[data-sport="volleyball"] { --sport-color: var(--volleyball); }
+        .sport-card[data-sport="football"] { border-top: 3px solid #10b981; }
+        .sport-card[data-sport="basketball"] { border-top: 3px solid #f97316; }
+        .sport-card[data-sport="tennis"] { border-top: 3px solid #eab308; }
+        .sport-card[data-sport="volleyball"] { border-top: 3px solid #818cf8; }
 
         .icon-box {
             width: 48px;
             height: 48px;
             border-radius: 14px;
-            display: grid;
-            place-items: center;
-            font-size: 1.35rem;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            font-size: 1.4rem;
             background: rgba(255, 255, 255, 0.04);
-            color: var(--sport-color, var(--accent));
             border: 1px solid rgba(255, 255, 255, 0.06);
         }
 
@@ -258,27 +294,30 @@
 
         .sport-desc {
             font-size: 0.88rem;
-            color: var(--text-secondary);
+            color: #94a3b8;
+            margin-bottom: 14px;
         }
 
         .card-action {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
             font-size: 0.88rem;
             font-weight: 600;
-            color: var(--sport-color, var(--accent));
+            color: #38bdf8;
         }
 
         .notice-box {
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-align: start;
+            -ms-flex-align: start;
             align-items: flex-start;
-            gap: 12px;
             padding: 15px 18px;
             border-radius: 14px;
-            background: var(--warning-bg);
-            border: 1px solid var(--warning-border);
-            color: var(--warning-text);
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            color: #fbbf24;
             font-size: 0.9rem;
         }
 
@@ -290,9 +329,12 @@
         }
 
         .room-preview-row {
+            display: -webkit-box;
+            display: -ms-flexbox;
             display: flex;
+            -webkit-box-pack: justify;
+            -ms-flex-pack: justify;
             justify-content: space-between;
-            gap: 12px;
             padding: 8px 10px;
             border-radius: 10px;
             background: #0d1320;
@@ -307,8 +349,8 @@
         footer {
             text-align: center;
             padding: 20px;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
             font-size: 0.85rem;
         }
 
@@ -318,6 +360,8 @@
             }
 
             .code-input {
+                -webkit-box-flex: 1;
+                -ms-flex: 1;
                 flex: 1;
             }
         }
@@ -327,12 +371,10 @@
     <div class="container">
         <div class="top-bar">
             <a href="index.html" class="back-link">
-                <i class="fa-solid fa-arrow-left"></i>
-                Tanıtıma Dön
+                ← Tanıtıma Dön
             </a>
             <span class="brand-badge">
-                <i class="fa-solid fa-cloud"></i>
-                Nova Score • Spor Seçimi
+                ☁️ Nova Score • Spor Seçimi
             </span>
         </div>
 
@@ -343,9 +385,7 @@
 
         <section class="join-box" aria-label="6 Haneli Kod ile Oda Girişi">
             <div class="join-label">
-                <div class="join-icon">
-                    <i class="fa-solid fa-key"></i>
-                </div>
+                <div class="join-icon">🔑</div>
                 <div>
                     <div class="join-title">Canlı Odaya Katıl</div>
                     <div class="join-sub">6 haneli kodu girin; giriş öncesi spor türü, skor ve süreyi görün.</div>
@@ -359,10 +399,10 @@
                     maxlength="6"
                     placeholder="6 HANELİ"
                     autocomplete="off"
-                    onkeydown="if (event.key === 'Enter') joinByCode()"
+                    onkeydown="if (event.key === 'Enter' || event.keyCode === 13) joinByCode()"
                 >
                 <button type="button" class="join-btn" onclick="joinByCode()">
-                    <i class="fa-solid fa-right-to-bracket"></i> Odayı Bul
+                    Odayı Bul →
                 </button>
             </div>
         </section>
@@ -370,59 +410,51 @@
         <main class="sports-grid">
             <button type="button" class="sport-card" data-sport="football" onclick="openScoreboard('football.html', 'Futbol Skorbordu')">
                 <div>
-                    <div class="icon-box">
-                        <i class="fa-regular fa-futbol"></i>
-                    </div>
+                    <div class="icon-box">⚽</div>
                     <h2 class="sport-title" style="margin-top: 16px;">Futbol Skorbordu</h2>
                     <p class="sport-desc">Süre, duraklama, devre yönetimi, gol/kart ve canlı yayın.</p>
                 </div>
-                <span class="card-action">
-                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                <span class="card-action" style="color: #10b981;">
+                    Skorbordu Aç →
                 </span>
             </button>
 
             <button type="button" class="sport-card" data-sport="basketball" onclick="openScoreboard('basketball.html', 'Basketbol Skorbordu')">
                 <div>
-                    <div class="icon-box">
-                        <i class="fa-solid fa-basketball"></i>
-                    </div>
+                    <div class="icon-box">🏀</div>
                     <h2 class="sport-title" style="margin-top: 16px;">Basketbol Skorbordu</h2>
                     <p class="sport-desc">Periyotlar, 1-2-3 sayılık atışlar ve hızlı sayı yönetimi.</p>
                 </div>
-                <span class="card-action">
-                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                <span class="card-action" style="color: #f97316;">
+                    Skorbordu Aç →
                 </span>
             </button>
 
             <button type="button" class="sport-card" data-sport="tennis" onclick="openScoreboard('tennis.html', 'Tenis Skorbordu')">
                 <div>
-                    <div class="icon-box">
-                        <i class="fa-solid fa-table-tennis-paddle-ball"></i>
-                    </div>
+                    <div class="icon-box">🎾</div>
                     <h2 class="sport-title" style="margin-top: 16px;">Tenis Skorbordu</h2>
                     <p class="sport-desc">Set ve oyun puanlarını adım adım takip edin.</p>
                 </div>
-                <span class="card-action">
-                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                <span class="card-action" style="color: #eab308;">
+                    Skorbordu Aç →
                 </span>
             </button>
 
             <button type="button" class="sport-card" data-sport="volleyball" onclick="openScoreboard('volleyball.html', 'Voleybol Skorbordu')">
                 <div>
-                    <div class="icon-box">
-                        <i class="fa-solid fa-volleyball"></i>
-                    </div>
+                    <div class="icon-box">🏐</div>
                     <h2 class="sport-title" style="margin-top: 16px;">Voleybol Skorbordu</h2>
                     <p class="sport-desc">Set sayıları ve ralli puanlarını kolayca güncelleyin.</p>
                 </div>
-                <span class="card-action">
-                    Skorbordu Aç <i class="fa-solid fa-arrow-right"></i>
+                <span class="card-action" style="color: #818cf8;">
+                    Skorbordu Aç →
                 </span>
             </button>
         </main>
 
         <div class="notice-box" role="note">
-            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span style="margin-right: 10px;">⚠️</span>
             <div>
                 <strong>Bilgilendirme:</strong> Bu uygulama yalnızca sanal bir skorbord sağlar ve gerçek maç sonuçlarını yansıtmaz.
             </div>
@@ -434,117 +466,170 @@
     </footer>
 
     <script>
-        const SUPABASE_URL = 'https://svkspxcumzlrrpsitbmp.supabase.co';
-        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qYE2tRGTboTBdwjd0BFhcw_UZUIFuc5';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        var SUPABASE_URL = 'https://svkspxcumzlrrpsitbmp.supabase.co';
+        var SUPABASE_KEY = 'sb_publishable_qYE2tRGTboTBdwjd0BFhcw_UZUIFuc5';
 
-        function formatSeconds(sec) {
-            const m = Math.floor((sec || 0) / 60);
-            const s = (sec || 0) % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        function padTwo(n) {
+            return n < 10 ? '0' + n : String(n);
         }
 
-        async function joinByCode() {
-            const input = document.getElementById('roomCodeInput');
-            const code = input.value.trim().toUpperCase();
+        function formatSeconds(sec) {
+            var total = parseInt(sec, 10) || 0;
+            var m = Math.floor(total / 60);
+            var s = total % 60;
+            return padTwo(m) + ':' + padTwo(s);
+        }
+
+        function showAlertBox(title, text, iconType) {
+            if (typeof Swal !== 'undefined' && Swal.fire) {
+                Swal.fire({
+                    title: title,
+                    text: text,
+                    icon: iconType || 'info',
+                    confirmButtonText: 'Tamam',
+                    confirmButtonColor: '#38bdf8',
+                    background: '#111827',
+                    color: '#f8fafc'
+                });
+            } else {
+                alert(title + '\n' + text);
+            }
+        }
+
+        function fetchRoomRest(code, onSuccess, onError) {
+            var url = SUPABASE_URL + '/rest/v1/nova_rooms?select=*&code=eq.' + encodeURIComponent(code) + '&limit=1';
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.setRequestHeader('apikey', SUPABASE_KEY);
+            xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
+            xhr.setRequestHeader('Accept', 'application/json');
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState !== 4) return;
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        var rows = JSON.parse(xhr.responseText);
+                        if (rows && rows.length > 0) {
+                            onSuccess(rows[0]);
+                        } else {
+                            onError('not_found');
+                        }
+                    } catch (e) {
+                        onError('parse_error');
+                    }
+                } else {
+                    onError('http_' + xhr.status);
+                }
+            };
+
+            xhr.onerror = function () {
+                onError('network_error');
+            };
+
+            xhr.send();
+        }
+
+        function joinByCode() {
+            var input = document.getElementById('roomCodeInput');
+            var code = (input.value || '').replace(/\s+/g, '').toUpperCase();
 
             if (!/^[A-Z0-9]{6}$/.test(code)) {
-                Swal.fire({
-                    title: 'Geçersiz Kod',
-                    text: 'Lütfen 6 karakterli harf ve rakamlardan oluşan oda kodunu girin.',
-                    icon: 'warning',
-                    confirmButtonText: 'Tamam',
-                    confirmButtonColor: '#38bdf8',
-                    background: '#111827',
-                    color: '#f8fafc'
-                });
+                showAlertBox('Geçersiz Kod', 'Lütfen 6 karakterli harf ve rakamlardan oluşan oda kodunu girin.', 'warning');
                 return;
             }
 
-            Swal.fire({
-                title: 'Bulut Kontrol Ediliyor...',
-                text: `"${code}" odası aranıyor...`,
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading(),
-                background: '#111827',
-                color: '#f8fafc'
-            });
-
-            const { data: room, error } = await db
-                .from('nova_rooms')
-                .select('*')
-                .eq('code', code)
-                .maybeSingle();
-
-            if (error || !room) {
+            if (typeof Swal !== 'undefined' && Swal.fire) {
                 Swal.fire({
-                    title: 'Oda Bulunamadı',
-                    text: `"${code}" koduna ait aktif bir bulut odası bulunamadı.`,
-                    icon: 'error',
-                    confirmButtonText: 'Tamam',
-                    confirmButtonColor: '#38bdf8',
+                    title: 'Bulut Kontrol Ediliyor...',
+                    text: '"' + code + '" odası aranıyor...',
+                    allowOutsideClick: false,
+                    didOpen: function () { Swal.showLoading(); },
                     background: '#111827',
                     color: '#f8fafc'
                 });
-                return;
             }
 
-            const sportTypeLabel = room.sport_type || 'Futbol';
-            const elapsedStr = formatSeconds(room.total_seconds);
-            const halfTimeMins = room.half_time_minutes ?? 15;
-            const targetPage = room.target_page || 'football.html';
+            fetchRoomRest(code, function (room) {
+                var sportTypeLabel = room.sport_type || 'Futbol';
+                var elapsedStr = formatSeconds(room.total_seconds);
+                var halfTimeMins = (room.half_time_minutes !== null && room.half_time_minutes !== undefined) ? room.half_time_minutes : 15;
+                var targetPage = room.target_page || 'football.html';
+                var teamA = room.team_a || 'Takım A';
+                var teamB = room.team_b || 'Takım B';
+                var scoreA = (room.score_a !== null && room.score_a !== undefined) ? room.score_a : 0;
+                var scoreB = (room.score_b !== null && room.score_b !== undefined) ? room.score_b : 0;
+                var periodName = room.period_name || '1. Devre';
+                var separator = targetPage.indexOf('?') !== -1 ? '&' : '?';
+                var destinationUrl = targetPage + separator + 'room=' + encodeURIComponent(code) + '&view=1';
 
-            Swal.fire({
-                title: `Bulut Odası: ${code}`,
-                html: `
-                    <div class="room-preview">
-                        <div class="room-preview-row">
-                            <span class="room-preview-label">Spor Türü:</span>
-                            <strong>${sportTypeLabel}</strong>
-                        </div>
-                        <div class="room-preview-row">
-                            <span class="room-preview-label">Karşılaşma:</span>
-                            <strong>${room.team_a || 'Takım A'} ${room.score_a ?? 0} - ${room.score_b ?? 0} ${room.team_b || 'Takım B'}</strong>
-                        </div>
-                        <div class="room-preview-row">
-                            <span class="room-preview-label">Süre:</span>
-                            <strong>${elapsedStr} (${room.period_name || '1. Devre'})</strong>
-                        </div>
-                        <div class="room-preview-row">
-                            <span class="room-preview-label">Devre Arası:</span>
-                            <strong>${halfTimeMins} Dakika</strong>
-                        </div>
-                    </div>
-                `,
-                icon: 'info',
-                showCancelButton: true,
-                confirmButtonText: 'Canlı Skorbordu İzle',
-                cancelButtonText: 'Vazgeç',
-                confirmButtonColor: '#10b981',
-                cancelButtonColor: '#334155',
-                background: '#111827',
-                color: '#f8fafc'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const separator = targetPage.includes('?') ? '&' : '?';
-                    window.location.href = `${targetPage}${separator}room=${encodeURIComponent(code)}&view=1`;
+                if (typeof Swal !== 'undefined' && Swal.fire) {
+                    Swal.fire({
+                        title: 'Bulut Odası: ' + code,
+                        html:
+                            '<div class="room-preview">' +
+                                '<div class="room-preview-row">' +
+                                    '<span class="room-preview-label">Spor Türü:</span>' +
+                                    '<strong>' + sportTypeLabel + '</strong>' +
+                                '</div>' +
+                                '<div class="room-preview-row">' +
+                                    '<span class="room-preview-label">Karşılaşma:</span>' +
+                                    '<strong>' + teamA + ' ' + scoreA + ' - ' + scoreB + ' ' + teamB + '</strong>' +
+                                '</div>' +
+                                '<div class="room-preview-row">' +
+                                    '<span class="room-preview-label">Süre:</span>' +
+                                    '<strong>' + elapsedStr + ' (' + periodName + ')</strong>' +
+                                '</div>' +
+                                '<div class="room-preview-row">' +
+                                    '<span class="room-preview-label">Devre Arası:</span>' +
+                                    '<strong>' + halfTimeMins + ' Dakika</strong>' +
+                                '</div>' +
+                            '</div>',
+                        icon: 'info',
+                        showCancelButton: true,
+                        confirmButtonText: 'Canlı Skorbordu İzle',
+                        cancelButtonText: 'Vazgeç',
+                        confirmButtonColor: '#10b981',
+                        cancelButtonColor: '#334155',
+                        background: '#111827',
+                        color: '#f8fafc'
+                    }).then(function (result) {
+                        if (result.isConfirmed) {
+                            window.location.href = destinationUrl;
+                        }
+                    });
+                } else {
+                    var ok = confirm(
+                        'Bulut Odası: ' + code + '\n' +
+                        'Spor: ' + sportTypeLabel + '\n' +
+                        'Maç: ' + teamA + ' ' + scoreA + ' - ' + scoreB + ' ' + teamB + '\n' +
+                        'Süre: ' + elapsedStr + ' (' + periodName + ')\n\n' +
+                        'Canlı skorbordu izlemek istiyor musunuz?'
+                    );
+                    if (ok) {
+                        window.location.href = destinationUrl;
+                    }
                 }
+            }, function () {
+                showAlertBox('Oda Bulunamadı', '"' + code + '" koduna ait aktif bir bulut odası bulunamadı.', 'error');
             });
         }
 
         function openScoreboard(targetPage, sportName) {
-            Swal.fire({
-                title: sportName,
-                text: 'Skorbord ekranına yönlendiriliyorsunuz...',
-                icon: 'info',
-                background: '#111827',
-                color: '#f8fafc',
-                showConfirmButton: false,
-                timer: 500,
-                timerProgressBar: true
-            }).then(() => {
+            if (typeof Swal !== 'undefined' && Swal.fire) {
+                Swal.fire({
+                    title: sportName,
+                    text: 'Skorbord ekranına yönlendiriliyorsunuz...',
+                    icon: 'info',
+                    background: '#111827',
+                    color: '#f8fafc',
+                    showConfirmButton: false,
+                    timer: 400
+                }).then(function () {
+                    window.location.href = targetPage;
+                });
+            } else {
                 window.location.href = targetPage;
-            });
+            }
         }
     </script>
 </body>

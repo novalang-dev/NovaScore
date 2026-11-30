@@ -31,6 +31,14 @@ var themePresets = {
         label: 'Varsayılan Koyu Tema',
         defaultLeagueName: ''
     },
+    'tsl': {
+        label: 'Trendyol Süper Lig (SL)',
+        defaultLeagueName: 'Trendyol Süper Lig'
+    },
+    'ztk': {
+        label: 'Ziraat Türkiye Kupası (ZTK)',
+        defaultLeagueName: 'Ziraat Türkiye Kupası'
+    },
     'ucl': {
         label: 'UEFA Şampiyonlar Ligi (ŞL)',
         defaultLeagueName: 'UEFA Şampiyonlar Ligi'
@@ -42,10 +50,6 @@ var themePresets = {
     'uecl': {
         label: 'UEFA Konferans Ligi (KL)',
         defaultLeagueName: 'UEFA Konferans Ligi'
-    },
-    'ztk': {
-        label: 'Ziraat Türkiye Kupası (ZTK)',
-        defaultLeagueName: 'Ziraat Türkiye Kupası'
     }
 };
 
@@ -101,12 +105,11 @@ function openThemeAndLeagueModal() {
                     '<label>Yayın / Skorbord Teması</label>' +
                     '<select id="swalThemeSelect" class="settings-select">' +
                         '<option value="default"' + (currentTheme === 'default' ? ' selected' : '') + '>🌌 Varsayılan Gece Teması</option>' +
+                        '<option value="tsl"' + (currentTheme === 'tsl' ? ' selected' : '') + '>🇹🇷 Trendyol Süper Lig (SL)</option>' +
+                        '<option value="ztk"' + (currentTheme === 'ztk' ? ' selected' : '') + '>🏆 Ziraat Türkiye Kupası (ZTK)</option>' +
                         '<option value="ucl"' + (currentTheme === 'ucl' ? ' selected' : '') + '>⭐ UEFA Şampiyonlar Ligi (ŞL)</option>' +
                         '<option value="uel"' + (currentTheme === 'uel' ? ' selected' : '') + '>🔥 UEFA Avrupa Ligi (AL)</option>' +
                         '<option value="uecl"' + (currentTheme === 'uecl' ? ' selected' : '') + '>💚 UEFA Konferans Ligi (KL)</option>' +
-                        '<option value="tsl"' + (currentTheme === 'tsl' ? ' selected' : '') + '>🇹🇷 Trendyol Süper Lig (SL)</option>' +
-                        '<option value="ztk"' + (currentTheme === 'ztk' ? ' selected' : '') + '>🇹🇷 Ziraat Türkiye Kupası (ZTK))</option>' +
-                        
                     '</select>' +
                 '</div>' +
                 '<div class="settings-group">' +
@@ -1387,12 +1390,14 @@ function openSettingsModal() {
                 '</div>' +
                 '<div class="settings-grid-2">' +
                     '<div class="settings-group"><label>Turnuva Teması</label>' +
-                        '<select id="swalSettingsTheme" class="settings-select">' +
-                            '<option value="default"' + (currentTheme === 'default' ? ' selected' : '') + '>Varsayılan Tema</option>' +
-                            '<option value="ucl"' + (currentTheme === 'ucl' ? ' selected' : '') + '>Şampiyonlar Ligi (ŞL)</option>' +
-                            '<option value="uel"' + (currentTheme === 'uel' ? ' selected' : '') + '>Avrupa Ligi (AL)</option>' +
-                            '<option value="uecl"' + (currentTheme === 'uecl' ? ' selected' : '') + '>Konferans Ligi (KL)</option>' +
-                        '</select>' +
+                    '<select id="swalSettingsTheme" class="settings-select">' +
+                    '<option value="default"' + (currentTheme === 'default' ? ' selected' : '') + '>Varsayılan Tema</option>' +
+                    '<option value="tsl"' + (currentTheme === 'tsl' ? ' selected' : '') + '>Trendyol Süper Lig (SL)</option>' +
+                    '<option value="ztk"' + (currentTheme === 'ztk' ? ' selected' : '') + '>Ziraat Türkiye Kupası (ZTK)</option>' +
+                    '<option value="ucl"' + (currentTheme === 'ucl' ? ' selected' : '') + '>Şampiyonlar Ligi (ŞL)</option>' +
+                    '<option value="uel"' + (currentTheme === 'uel' ? ' selected' : '') + '>Avrupa Ligi (AL)</option>' +
+                    '<option value="uecl"' + (currentTheme === 'uecl' ? ' selected' : '') + '>Konferans Ligi (KL)</option>' +
+                '</select>' +
                     '</div>' +
                     '<div class="settings-group"><label>Lig / Turnuva Adı</label><input id="swalSettingsLeagueName" type="text" class="settings-input" placeholder="Ör: UEFA Şampiyonlar Ligi" value="' + (leagueInfo.name || '').replace(/"/g, '&quot;') + '"></div>' +
                 '</div>' +

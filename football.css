@@ -965,3 +965,21 @@ body.theme-ztk .league-brand-banner {
     border-color: #f8fafc !important;
     color: #ffffff !important;
 }
+
+/* TEMA 4: TRENDYOL SÜPER LİG (SL) */
+body.theme-tsl {
+    --theme-accent: #e11d48;
+    --theme-secondary: #fbbf24;
+    background: radial-gradient(circle at top, #3b0714 0%, #160409 55%, #090204 100%) !important;
+}
+body.theme-tsl .scoreboard-card,
+body.theme-tsl .score-box,
+body.theme-tsl .header-bar {
+    border-color: rgba(225, 29, 72, 0.55) !important;
+    box-shadow: 0 12px 35px rgba(225, 29, 72, 0.3) !important;
+}
+body.theme-tsl .league-brand-banner {
+    background: linear-gradient(135deg, #18181b, #881337);
+    border-color: #fbbf24;
+    color: #fef3c7;
+}

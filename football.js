@@ -42,14 +42,19 @@ var themePresets = {
     'uecl': {
         label: 'UEFA Konferans Ligi (KL)',
         defaultLeagueName: 'UEFA Konferans Ligi'
+    },
+    'ztk': {
+        label: 'Ziraat Türkiye Kupası (ZTK)',
+        defaultLeagueName: 'Ziraat Türkiye Kupası'
     }
 };
 
 function applyThemeAndLeagueUI() {
-    document.body.classList.remove('theme-ucl', 'theme-uel', 'theme-uecl');
+    document.body.classList.remove('theme-ztk', 'theme-tsl', 'theme-ucl', 'theme-uel', 'theme-uecl');
     if (currentTheme && currentTheme !== 'default') {
         document.body.classList.add('theme-' + currentTheme);
     }
+    // ... fonksiyonun geri kalanı aynı kalacak
 
     var banner = document.getElementById('leagueBrandBanner');
     var nameEl = document.getElementById('leagueNameDisplay');
@@ -99,6 +104,9 @@ function openThemeAndLeagueModal() {
                         '<option value="ucl"' + (currentTheme === 'ucl' ? ' selected' : '') + '>⭐ UEFA Şampiyonlar Ligi (ŞL)</option>' +
                         '<option value="uel"' + (currentTheme === 'uel' ? ' selected' : '') + '>🔥 UEFA Avrupa Ligi (AL)</option>' +
                         '<option value="uecl"' + (currentTheme === 'uecl' ? ' selected' : '') + '>💚 UEFA Konferans Ligi (KL)</option>' +
+                        '<option value="tsl"' + (currentTheme === 'tsl' ? ' selected' : '') + '>🇹🇷 Trendyol Süper Lig (SL)</option>' +
+                        '<option value="ztk"' + (currentTheme === 'ztk' ? ' selected' : '') + '>🇹🇷 Ziraat Türkiye Kupası (ZTK))</option>' +
+                        
                     '</select>' +
                 '</div>' +
                 '<div class="settings-group">' +
@@ -490,6 +498,8 @@ var viewerTickInterval = null;
 var viewerPollInterval = null;
 var lastFrameTime = null;
 var viewerLastFrameTime = null;
+var isPollInFlight = false;
+var lastKnownServerSec = 0;
 
 var totalSeconds = 0;
 var lastSyncedWholeSecond = 0;
@@ -1176,17 +1186,9 @@ function applyCloudRoomData(data) {
     }
 
     var serverSec = data.total_seconds || 0;
-    if (isRunning && data.updated_at) {
-        var updatedMs = Date.parse(data.updated_at);
-        if (!isNaN(updatedMs)) {
-            var networkLagSec = Math.max(0, (new Date().getTime() - updatedMs) / 1000);
-            if (networkLagSec < 15) {
-                serverSec += networkLagSec * getTimeSpeedMultiplier();
-            }
-        }
-    }
+    lastKnownServerSec = serverSec;
 
-    if (!isRunning || Math.abs(totalSeconds - serverSec) > 1.5) {
+    if (!isRunning || Math.abs(totalSeconds - serverSec) > 0.65) {
         totalSeconds = serverSec;
     }
 
@@ -1206,9 +1208,18 @@ function applyCloudRoomData(data) {
             var now = new Date().getTime();
             var deltaSec = (now - viewerLastFrameTime) / 1000;
             viewerLastFrameTime = now;
-            totalSeconds += deltaSec * getTimeSpeedMultiplier();
-            renderTimerNumbers();
-        }, 150);
+
+            var maxAllowedSec = lastKnownServerSec + (0.95 * getTimeSpeedMultiplier());
+            if (totalSeconds < maxAllowedSec) {
+                var drift = lastKnownServerSec - totalSeconds;
+                var catchupFactor = drift > 0.25 ? 1.15 : 1.0;
+                totalSeconds += deltaSec * getTimeSpeedMultiplier() * catchupFactor;
+                if (totalSeconds > maxAllowedSec) {
+                    totalSeconds = maxAllowedSec;
+                }
+                renderTimerNumbers();
+            }
+        }, 100);
     }
 }
 
@@ -1262,7 +1273,11 @@ function initViewerMode(code) {
         applyCloudRoomData(data);
 
         viewerPollInterval = setInterval(function () {
+            if (isPollInFlight) return;
+            isPollInFlight = true;
+
             fetchRoomStateRest(code, function (pollErr, freshData) {
+                isPollInFlight = false;
                 if (pollErr) return;
                 if (!freshData) {
                     clearInterval(viewerPollInterval);
@@ -1273,7 +1288,7 @@ function initViewerMode(code) {
                 }
                 applyCloudRoomData(freshData);
             });
-        }, 1200);
+        }, 800);
     });
 }
 
